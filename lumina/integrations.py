@@ -243,6 +243,8 @@ def _ob_server() -> tuple[str, list[str]]:
     args = ["mcp"]
     vault = str(settings.get("openblocks_vault") or "").strip()
     if vault:
+        if vault.startswith("-"):  # a folder, never another option for the command
+            raise IntegrationError("The OpenBlocks vault folder in Settings is not a valid folder.")
         args += ["--vault", vault]
     return cli, args
 

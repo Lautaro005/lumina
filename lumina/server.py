@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hmac
 import json
 import logging
 import os
@@ -20,7 +21,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, Web
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from . import __version__, chat, chat_tools, export, integrations, llm, memory, tts
+from . import __version__, audit, chat, chat_tools, export, integrations, llm, memory, tts
 from .audio import list_inputs, request_permission
 from .audio import permissions as audio_permissions
 from .catalog import CATALOG, EU25, installed, languages_for, stt_choice
@@ -128,26 +129,45 @@ def create_app(port: int) -> FastAPI:
         # Only this machine, and only pages served by Lumina itself (blocks DNS rebinding and
         # cross-site requests from websites open in the browser).
         host = request.headers.get("host", "")
+        path = request.url.path
+        client = request.client.host if request.client else ""
         if host not in allowed_hosts:
+            audit.event("request.refused", "denied", throttle=60, reason="host", host=host, path=path, client=client)
             return PlainTextResponse("forbidden host", status_code=403)
         origin = request.headers.get("origin")
-        path = request.url.path
         if path.startswith("/mcp"):
-            token = settings.get("mcp_token")
+            token = str(settings.get("mcp_token") or "")
             auth = request.headers.get("authorization", "")
-            if auth != f"Bearer {token}" and request.query_params.get("token") != token:
+            given = auth[7:] if auth.lower().startswith("bearer ") else request.query_params.get("token", "")
+            # constant-time comparison; an empty token never matches
+            if not token or not given or not hmac.compare_digest(given.encode(), token.encode()):
+                audit.event("mcp.auth", "denied", throttle=30, path=path, client=client)
                 return PlainTextResponse("missing or wrong token", status_code=401)
         elif origin and origin not in allowed_origins:
+            audit.event("request.refused", "denied", throttle=60, reason="origin", origin=origin, path=path)
             return PlainTextResponse("forbidden origin", status_code=403)
+        elif (request.headers.get("sec-fetch-site") == "cross-site" and origin not in allowed_origins
+              and path.startswith("/api")):
+            # A request a browser sends from another site without an Origin header (an <img> or <script> tag,
+            # a link): the API is never meant to answer those. Programs (brain, WorkStudio, agents) send no
+            # Sec-Fetch-Site header and the desktop app sends its own origin, so they are not affected.
+            audit.event("request.refused", "denied", throttle=60, reason="cross-site", path=path)
+            return PlainTextResponse("forbidden cross-site request", status_code=403)
         resp = await call_next(request)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
-        if not path.startswith("/api") and not path.startswith("/mcp"):
+        resp.headers.setdefault("Permissions-Policy", "camera=(), geolocation=(), payment=(), usb=(), microphone=()")
+        resp.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+        if path.startswith("/api") or path.startswith("/mcp"):
+            # transcripts, notes and tokens: never kept in a browser or proxy cache
+            resp.headers.setdefault("Cache-Control", "no-store")
+        else:
             resp.headers.setdefault(
                 "Content-Security-Policy",
                 "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; "
                 "style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ws://127.0.0.1:* "
-                "ws://localhost:*; frame-ancestors 'self' tauri://localhost http://tauri.localhost")
+                "ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'self'; "
+                "frame-ancestors 'self' tauri://localhost http://tauri.localhost")
         return resp
 
     app.mount("/mcp", mcp_app)
@@ -216,6 +236,7 @@ def create_app(port: int) -> FastAPI:
     def update_apply() -> dict[str, Any]:
         if sessions.state():
             raise HTTPException(409, "A meeting is being recorded. End it first.")
+        audit.event("update.apply", version=__version__)
         try:
             return updater.apply(port)
         except RuntimeError as e:
@@ -243,7 +264,11 @@ def create_app(port: int) -> FastAPI:
     async def put_settings(request: Request) -> dict[str, Any]:
         changes = await request.json()
         before = settings.all()
-        settings.update(changes)
+        try:
+            settings.update(changes)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
+        audit.event("settings.change", keys=sorted(k for k in changes if k != "mcp_token"))
         if ("builtin_model" in changes and changes["builtin_model"] != before["builtin_model"]) or (
                 changes.get("llm_provider") and changes["llm_provider"] != "builtin"):
             threading.Thread(target=llm.builtin.stop, daemon=True).start()
@@ -512,8 +537,7 @@ def create_app(port: int) -> FastAPI:
     async def import_audio(file: UploadFile = File(...)) -> dict:
         name = re.sub(r"[^\w.\- ]", "_", Path(file.filename or "recording").name)[:120]
         dest = UPLOADS / f"{new_id()}_{name}"
-        with open(dest, "wb") as f:
-            shutil.copyfileobj(file.file, f)
+        await _save_upload(file, dest, MAX_RECORDING_BYTES, name)
         m = db.create_meeting("", settings.get("stt_language"), ["imported"])
         db.update("meetings", m["id"], {"cues": "", "audio": str(dest)})
         # "Transcribing…" shows as soon as the meeting opens, not when the speech model has loaded
@@ -564,8 +588,7 @@ def create_app(port: int) -> FastAPI:
         for f in files:
             name = re.sub(r"[^\w.\- ]", "_", Path(f.filename or "file").name)[:150]
             dest = UPLOADS / f"{new_id()}_{name}"
-            with open(dest, "wb") as fh:
-                shutil.copyfileobj(f.file, fh)
+            await _save_upload(f, dest, MAX_SOURCE_BYTES, name)
             row = kb.add_path(str(dest), False, [])
             db.update("sources", row["id"], {"title": name})
             out.append(db.one("SELECT * FROM sources WHERE id=?", [row["id"]]))
@@ -685,6 +708,7 @@ def create_app(port: int) -> FastAPI:
         if what in ("meetings", "all") and sessions.state():
             raise HTTPException(409, "A meeting is being recorded. End it first.")
         out: dict[str, int] = {}
+        audit.event("data.delete", what=what)
         if what in ("chats", "all"):
             out["chats"] = len(db.q("SELECT id FROM chats"))
             for a in db.q("SELECT id FROM attachments"):
@@ -926,6 +950,25 @@ def create_app(port: int) -> FastAPI:
         return JSONResponse({"error": "UI not built. Run: cd web && npm install && npm run build"}, status_code=500)
 
     return app
+
+
+MAX_SOURCE_BYTES = 500 * 1024 * 1024  # a file dropped into Sources
+MAX_RECORDING_BYTES = 4 * 1024 * 1024 * 1024  # an imported recording (hours of video can be large)
+
+
+async def _save_upload(f: UploadFile, dest: Path, limit: int, name: str) -> None:
+    """Copy an uploaded file to disk in 1 MB pieces, stopping (and deleting the part written) past `limit`."""
+    size = 0
+    try:
+        with open(dest, "wb") as fh:
+            while chunk := await f.read(1 << 20):
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(413, f"{name} is larger than {limit // (1024 * 1024)} MB.")
+                fh.write(chunk)
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
 
 
 class _McpSlash:

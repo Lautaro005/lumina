@@ -105,6 +105,25 @@ DEFAULTS: dict[str, Any] = {
 SECRET_KEYS = ("openai_key", "llamacpp_key")  # shown to the UI masked
 
 
+MAX_SETTING_CHARS = 20_000  # the longest text setting (a custom summary layout) is far below this
+
+
+def valid_value(key: str, value: Any) -> bool:
+    """A setting keeps the type of its default: booleans stay booleans, numbers numbers, text text, lists lists."""
+    default = DEFAULTS.get(key)
+    if default is None:  # mic_device: a device index, a name, or none
+        return value is None or isinstance(value, int | str) and not isinstance(value, bool)
+    if isinstance(default, bool):
+        return isinstance(value, bool)
+    if isinstance(default, int | float):
+        return isinstance(value, int | float) and not isinstance(value, bool)
+    if isinstance(default, str):
+        return isinstance(value, str) and len(value) <= MAX_SETTING_CHARS
+    if isinstance(default, list):
+        return isinstance(value, list) and len(value) <= 500
+    return True
+
+
 class Settings:
     """Thread-safe JSON settings with defaults."""
 
@@ -153,6 +172,13 @@ class Settings:
         return d
 
     def update(self, changes: dict[str, Any]) -> dict[str, Any]:
+        """Known keys only (the MCP token is never set from outside) and each value of the same kind as its
+        default; anything else raises ValueError before a single key is written."""
+        if not isinstance(changes, dict):
+            raise ValueError("settings must be an object")
+        for k, v in changes.items():
+            if k in DEFAULTS and k != "mcp_token" and not valid_value(k, v):
+                raise ValueError(f"invalid value for {k}")
         with self._lock:
             for k, v in changes.items():
                 if k not in DEFAULTS or k == "mcp_token":
