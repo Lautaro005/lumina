@@ -14,12 +14,13 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import llm
+from . import audit, llm
 
 log = logging.getLogger("lumina.web")
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_CHARS = 400_000
+MAX_REDIRECTS = 5
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Lumina/0.2 Safari/605.1.15"
 ACCEPT = "text/html,application/xhtml+xml,text/plain,application/pdf;q=0.9,*/*;q=0.5"
 DROP = ("script", "style", "noscript", "template", "svg", "canvas", "iframe", "form", "nav", "footer", "aside",
@@ -42,18 +43,34 @@ def normalize(url: str) -> str:
     return url
 
 
+def _blocked_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:  # ::ffff:10.0.0.1 is 10.0.0.1
+        ip = ip.ipv4_mapped
+    return (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_private
+            or ip.is_reserved or ip in _CGNAT)
+
+
+_CGNAT = ipaddress.ip_network("100.64.0.0/10")  # carrier-grade NAT, also Tailscale's addresses
+
+
 def _check_host(host: str) -> None:
-    """Pages on this computer (or the cloud metadata address) are not fetched: a web source is a public page."""
-    if host.lower() in ("localhost", "localhost.localdomain") or host.lower().endswith(".localhost"):
-        raise PageError("Lumina does not read pages served by this computer.")
+    """A web source is a public page: pages on this computer, on the local network (routers, printers, NAS) or the
+    cloud metadata address are not fetched, so a link planted in a document or a prompt cannot reach them."""
+    host = host.strip("[]").lower()
+    if host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local", ".internal")):
+        raise PageError("Lumina only reads public web pages, not pages on this computer or your network.")
     try:
         infos = socket.getaddrinfo(host, None)
     except socket.gaierror:
         return  # no local DNS (behind a proxy, for example): the request itself will tell
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast:
-            raise PageError("Lumina does not read pages served by this computer.")
+        try:
+            ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        except ValueError:
+            continue
+        if _blocked_ip(ip):
+            audit.event("web.refused", "denied", host=host)
+            raise PageError("Lumina only reads public web pages, not pages on this computer or your network.")
 
 
 def readable(html: str, url: str = "") -> tuple[str, str]:
@@ -107,21 +124,33 @@ def fetch(url: str) -> dict:
         hit = _cache.get(url)
         if hit and time.time() - hit[0] < 600:
             return hit[1]
-    _check_host(urlparse(url).hostname or "")
     try:
-        with httpx.stream("GET", url, headers={"User-Agent": UA, "Accept": ACCEPT}, follow_redirects=True,
-                          timeout=httpx.Timeout(20, read=30)) as r:
-            if r.status_code >= 400:
-                raise PageError(f"The page answered {r.status_code}.")
-            _check_host(r.url.host)
-            data = b""
-            for chunk in r.iter_bytes():
-                data += chunk
-                if len(data) > MAX_BYTES:
-                    raise PageError("The page is larger than 8 MB.")
-            ctype = r.headers.get("content-type", "").lower()
-            final = str(r.url)
-            encoding = r.encoding or "utf-8"
+        # Redirects are followed one by one, and every address is checked before it is requested, so a public page
+        # cannot bounce the request to this computer or the local network.
+        with httpx.Client(headers={"User-Agent": UA, "Accept": ACCEPT}, follow_redirects=False,
+                          timeout=httpx.Timeout(20, read=30)) as client:
+            current = url
+            for _hop in range(MAX_REDIRECTS + 1):
+                if urlparse(current).scheme not in ("http", "https"):
+                    raise PageError("The page redirected to an address Lumina does not open.")
+                _check_host(urlparse(current).hostname or "")
+                with client.stream("GET", current) as r:
+                    if r.is_redirect and r.headers.get("location"):
+                        current = str(r.url.join(r.headers["location"]))
+                        continue
+                    if r.status_code >= 400:
+                        raise PageError(f"The page answered {r.status_code}.")
+                    data = b""
+                    for chunk in r.iter_bytes():
+                        data += chunk
+                        if len(data) > MAX_BYTES:
+                            raise PageError("The page is larger than 8 MB.")
+                    ctype = r.headers.get("content-type", "").lower()
+                    final = str(r.url)
+                    encoding = r.encoding or "utf-8"
+                    break
+            else:
+                raise PageError("The page redirected too many times.")
     except httpx.HTTPError as e:
         raise PageError(f"Could not open the page: {e.__class__.__name__}.") from e
     if "pdf" in ctype or data[:5] == b"%PDF-":

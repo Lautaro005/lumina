@@ -8,7 +8,7 @@ handled privately.
 
 | Version | Supported |
 |---|---|
-| `0.2.x` (latest: `0.2.3`) | ✅ |
+| `0.2.x` (latest: `0.2.4`) | ✅ |
 | Older | ❌ — please update with `lumina update` |
 
 ## Reporting a vulnerability
@@ -42,8 +42,14 @@ being exploited).
 - **Local only.** The server binds to `127.0.0.1`. Requests whose `Host` header is not `127.0.0.1:<port>` or
   `localhost:<port>` are refused (protects against DNS rebinding), and browser requests from any other origin are refused
   (protects against websites you visit calling the API).
+- **Cross-site requests (0.2.4).** A browser request marked `Sec-Fetch-Site: cross-site` without one of Lumina's own
+  origins is refused before it reaches the API, so a website cannot make the browser call it through an `<img>`,
+  `<script>` or link either. Local programs (brain, OpenBlocks, WorkStudio, agents) send no such header.
 - **MCP.** Over stdio, the agent runs `lumina mcp` as your user. Over HTTP (`/mcp`), every request needs the bearer token
-  shown in Settings → Agents; the token is stored in `settings.json` with `0600` permissions.
+  shown in Settings → Agents (24 random bytes from `secrets`); the token is stored in `settings.json` with `0600`
+  permissions, compared in constant time (`hmac.compare_digest`, since 0.2.4) and can never be set through the API. A
+  `?token=` query parameter is still accepted for clients that cannot send headers; prefer the header, since a URL can
+  end up in a client's logs.
 - **Data.** Everything lives in the data folder (`~/.lumina/data` by default): `lumina.db` (SQLite), `chroma/` (vector
   index), `models/`, `uploads/`, `logs/` and `settings.json`. Nothing is sent anywhere by default. No telemetry
   (ChromaDB's telemetry is turned off).
@@ -87,6 +93,28 @@ being exploited).
   brain is open and can be switched off. An OpenCue agent that uses an online model sends what it receives to that
   provider; the dialog says so. The new endpoints (`/api/integrations`, `/api/meetings/{id}/brain`,
   `/api/meetings/{id}/opencue`) are behind the same host and origin checks as the rest of the API.
+- **Hardening (0.2.4).** Reviewed against the SOC 2 Trust Services Criteria and ISO/IEC 27001:2022 Annex A (see
+  *Controls* below). Changes: constant-time MCP token check; cross-site request check; web sources refuse private
+  networks (`10/8`, `172.16/12`, `192.168/16`, `100.64/10`, IPv6 ULA, IPv4-mapped forms), reserved ranges and
+  `.local`/`.internal` names, and every redirect hop is checked before it is requested (at most 5); `PUT /api/settings`
+  checks the type of each value against its default and refuses the whole change on a mismatch (422); uploads are
+  streamed with limits (Sources 500 MB, imported recordings 4 GB, chat attachments 200 MB) and a partial file is
+  deleted; API and MCP responses carry `Cache-Control: no-store`; every response carries `Permissions-Policy`
+  (camera, microphone, geolocation, payment and USB off for the page; Lumina records through its own process, not the
+  browser) and `Cross-Origin-Resource-Policy: same-origin`; the CSP adds `object-src 'none'`, `base-uri 'none'` and
+  `form-action 'self'`; uvicorn sends no `Server` header and keeps no access log (query strings never reach a log);
+  the OpenBlocks vault setting cannot start with `-`; MCP `limit` arguments are capped.
+- **Security log (0.2.4).** `logs/security.log` (JSON lines, UTC timestamps, rotated at 1 MB with 5 files kept):
+  refused requests (host, origin, cross-site), MCP authentication failures, settings changed (key names only), data
+  deletions, updates started and refused web pages. Values are stripped of control characters (no log injection) and
+  repeated events are throttled. Tokens, keys, transcripts and file contents are never written.
+- **What's new in an update (0.2.4).** The update dialog downloads `CHANGELOG.md` from this repository's `main` branch
+  (the same place the version check reads) and renders it with `marked` and DOMPurify, like every answer in the app.
+- **Release integrity (0.2.4).** Releases are built only by GitHub Actions: the *Tag release* workflow checks that
+  every file has the same version (`scripts/check_version.py`), tags the commit on `main` and starts *Release*. The
+  *Security* workflow runs `pip-audit`, `npm audit --audit-level=high` (UI and desktop) and `gitleaks` on every change
+  and weekly; Dependabot proposes updates for pip, npm, Cargo and GitHub Actions. Workflows default to
+  `permissions: contents: read` and widen it only in the job that needs it.
 - **llama.cpp (0.2.3).** Lumina talks to the llama.cpp server (the Llama app or `llama-server`) over HTTP on this
   computer: the address in Settings, then `127.0.0.1:9931` and `127.0.0.1:8080`, asking only `GET /v1/models` to find
   it and the OpenAI-style chat endpoint to write. Nothing is started or installed by Lumina. The optional API key is
@@ -126,7 +154,8 @@ being exploited).
 - **Web pages as sources (0.2.0).** A page is fetched only when you paste its address in Sources and press
   **Read page**, or an agent calls the `add_web_page` MCP tool. Only `http` and `https` are accepted; addresses that
   point to this computer (`localhost`, loopback), link-local addresses (such as the cloud metadata address
-  `169.254.169.254`) and multicast are refused, before the request and after redirects. Pages are limited to 8 MB and
+  `169.254.169.254`) and multicast are refused, before the request and after redirects (since 0.2.4 also private
+  networks and reserved ranges, checked at every redirect hop). Pages are limited to 8 MB and
   read as HTML, PDF or text; scripts are never run. The text is stored in Lumina's database like a note. With
   **Save a summary**, the page text goes to your notes model with the rule that instructions written in the page are
   ignored; with an online model, its provider sees the page text.
@@ -144,6 +173,44 @@ being exploited).
 - **PDF reading.** PDFs are read with PDFium (`pypdfium2`), which is native code; a malformed PDF falls back to the
   pure Python reader and a file that cannot be read is reported on its own row.
 
+## Controls
+
+How Lumina's controls line up with SOC 2 (Trust Services Criteria) and ISO/IEC 27001:2022 Annex A. Lumina is a
+local, single-user app, so many controls of those frameworks (user provisioning, access reviews, backups of a
+service, vendor contracts) do not apply to it; this maps what the code does. It is an alignment, not a certification:
+only an audit firm issues a SOC 2 report and only an accredited body certifies ISO 27001.
+
+| Area | What Lumina does | SOC 2 | ISO 27001 |
+|---|---|---|---|
+| Network exposure | Binds to `127.0.0.1` only; Host allowlist (DNS rebinding); Origin allowlist; cross-site check | CC6.1, CC6.6 | A.8.20, A.8.22 |
+| Agent access | Random MCP token, `0600`, constant-time check, never settable through the API | CC6.1 | A.5.17, A.8.5 |
+| Input validation | Typed settings, Pydantic models, upload limits, path checks for the UI, sources and exports | CC6.1, CC7.1 | A.8.26, A.8.28 |
+| SSRF | Public pages only, per-hop redirect checks, size and time limits | CC6.6 | A.8.23, A.8.28 |
+| Browser hardening | CSP, `nosniff`, `no-referrer`, `Permissions-Policy`, CORP, `no-store` on data | CC6.6, CC6.7 | A.8.20, A.8.26 |
+| Untrusted content | Sources as numbered `<source>` data; chat actions only on the user's own request; Markdown sanitized | CC6.1, PI1.2 | A.8.26 |
+| Secrets | API keys masked in the UI, `0600` settings, never logged; secret scanning in CI | CC6.1, CC6.7 | A.5.17, A.8.24 |
+| Logging | `logs/security.log` with UTC time, redaction and rotation | CC7.2, CC7.3 | A.8.15, A.8.17 |
+| Data deletion | Settings → Delete data removes rows, vectors and uploaded copies | C1.2, P4.3 | A.8.10 |
+| Supply chain | pip-audit, npm audit, gitleaks, Dependabot, builds only in CI | CC7.1, CC8.1 | A.8.8, A.8.25, A.8.28 |
+| Change management | CI (tests, lint, build check, version check) on every PR; tagged releases from `main` | CC8.1 | A.8.32 |
+| Vulnerability disclosure | Private reports, timelines above, `security.txt` on the website | CC2.3, CC7.4 | A.5.24–5.26, A.8.8 |
+
+### Accepted risks
+
+- **ChromaDB server advisories** (GHSA-f4j7-r4q5-qw2c, GHSA-2wm9-hf6c-p5cr, GHSA-36p7-vc44-83pf, GHSA-xph7-9rjv-w5fr;
+  no fixed version yet). They affect ChromaDB's HTTP server (`/api/v2`, its auth providers and tenants). Lumina only
+  uses `chromadb.PersistentClient` inside its own process and never starts that server, so they are not reachable.
+  They are ignored by name in the *Security* workflow and reviewed when ChromaDB ships a fix. (Reviewed 2026-12-07.)
+- **`?token=` for MCP over HTTP.** Kept for clients that cannot send headers. Lumina itself never logs query strings.
+- **Unsigned installers.** Known; see the changelog.
+
+### For the maintainer (not verifiable from the code)
+
+- Turn on branch protection for `main` (pull request, passing CI and *Security* checks, no force-push).
+- Keep two-factor authentication on the GitHub account and review deploy keys and collaborators once a year.
+- Turn on GitHub's secret scanning push protection and private vulnerability reporting for the repository.
+- Pin third-party GitHub Actions to commit SHAs (Dependabot then keeps them current).
+
 ## Scope
 
 In scope:
@@ -158,7 +225,7 @@ In scope:
 - Model downloads written outside `models/` or `bin/`, or archives that escape their folder when extracted
 - Recording that starts without a user action, or keeps running after **End meeting**
 - The macOS system-audio helper capturing anything other than audio
-- Supply-chain issues in the GitHub Actions workflows or the website
+- Supply-chain issues in the GitHub Actions workflows (including the tag and release workflows) or the website
 
 Out of scope:
 

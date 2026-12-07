@@ -50,7 +50,7 @@ def list_sources(kind: str = "", limit: int = 200) -> list[dict[str, Any]]:
     if kind:
         sql += " WHERE kind=?"
         args.append(kind)
-    rows = db.q(sql + " ORDER BY added DESC LIMIT ?", [*args, limit])
+    rows = db.q(sql + " ORDER BY added DESC LIMIT ?", [*args, max(1, min(int(limit), 1000))])
     return [{**r, "added": _date(r["added"])} for r in rows]
 
 
@@ -101,7 +101,7 @@ def query_meetings(text: str = "", since: str = "", until: str = "", limit: int 
     def ts(d: str) -> float:
         return time.mktime(time.strptime(d, "%Y-%m-%d")) if d else 0
 
-    rows = db.meetings(q=text, since=ts(since), until=ts(until) + (86400 if until else 0))[:limit]
+    rows = db.meetings(q=text, since=ts(since), until=ts(until) + (86400 if until else 0))[:max(1, min(int(limit), 500))]
     return [{"id": r["id"], "title": r["title"], "date": _date(r["started"] or r["created"]),
              "duration_min": round((r["duration"] or 0) / 60, 1), "tags": r["tags"],
              "overview": (r["summary"] or {}).get("overview", "")} for r in rows]

@@ -3,6 +3,55 @@
 All notable changes to Lumina are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-12-07
+
+### Added
+- **App switcher for the WorkStudio family.** A new **Apps** button at the foot of the sidebar lists AI WorkStudio,
+  brain, OpenBlocks and OpenCue with their logos and whether each is open, installed or missing, and opens one in a
+  click (or its install page), the way a suite's app launcher does. **Connected apps settings…** at the bottom goes to
+  Settings.
+- **What's new before you update.** The **Update to …** dialog now shows the changelog of every version after yours,
+  rendered as Markdown (headings, lists, links; sanitized) in a box that scrolls on its own, so the buttons stay in
+  view. The update button is blue with a download icon (it used the red delete style).
+- **Security log.** `logs/security.log` keeps one JSON line per security event, with a UTC time: requests refused by
+  the host, origin or cross-site checks, MCP requests with a missing or wrong token, settings changed (names only,
+  never values), data deleted, updates started and web pages refused. It rotates at 1 MB (5 files kept).
+- **Automatic release tag.** When a change to the version reaches `main`, a GitHub workflow checks that every file
+  says the same version, creates the `v<version>` tag and starts the release build. CI runs the same version check on
+  every pull request.
+- **Dependency and secret scanning.** A weekly and per-change workflow runs `pip-audit`, `npm audit` (web UI and
+  desktop app) and `gitleaks`; Dependabot proposes updates for Python, npm, Cargo and GitHub Actions.
+- `security.txt` on the website (`/.well-known/security.txt`) with the private reporting link.
+
+### Security
+- **The MCP token is compared in constant time**, and an empty or missing token never matches.
+- **Cross-site requests without an Origin are refused.** A page on another site can no longer make the browser call
+  the API through an `<img>` or `<script>` tag (`Sec-Fetch-Site: cross-site`). brain, OpenBlocks, WorkStudio and
+  agents send no such header and the desktop app sends its own origin, so they work as before.
+- **Web sources only read public pages.** Besides this computer and link-local addresses, `add_web_page` and
+  Sources → Web page now refuse private networks (`10.x`, `172.16–31.x`, `192.168.x`, `100.64.0.0/10`, IPv6 ULA),
+  reserved ranges and `.local`/`.internal` names, and each redirect is checked before it is followed (before, only the
+  final address was), so a public page cannot bounce the request to your router or NAS.
+- **Settings keep their types.** `PUT /api/settings` refuses a value of the wrong kind (text where a switch goes, a
+  list where a number goes, text over 20,000 characters) with a 422 and writes nothing.
+- **Upload limits.** Files dropped in Sources are capped at 500 MB and imported recordings at 4 GB; the part written
+  is deleted when a file goes over.
+- **More response headers.** `Permissions-Policy` (no camera, microphone, location, payment or USB for the page),
+  `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: no-store` on every API and MCP response, and a CSP with
+  `object-src 'none'`, `base-uri 'none'` and `form-action 'self'`. The server no longer sends a `Server` header.
+- The OpenBlocks vault folder setting can no longer start with `-` (it is passed to `openblocks mcp --vault`).
+- `list_sources` and `query_meetings` (MCP) cap `limit` at 1,000 and 500.
+- DOMPurify 3.5.1 (from 3.4.17; Lumina does not use the affected `SAFE_FOR_TEMPLATES` mode).
+
+### Fixed
+- **Linux desktop builds no longer fail on a flaky package mirror.** The 0.2.3 release shipped without the Linux
+  AppImage and `.deb` because the build machine could not reach Ubuntu's package mirror; installing the build
+  dependencies now retries, in the release and in CI.
+
+### Changed
+- README: the MCP section lists all ten tools (`save_meeting_to_openblocks` was missing) and the WorkStudio family
+  section mentions the app switcher.
+
 ## [0.2.3] - 2026-11-11
 
 ### Added

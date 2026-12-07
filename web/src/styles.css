@@ -667,6 +667,16 @@ tr:hover .row-actions, .row-actions:focus-within { opacity: 1; }
 .dialog h2 { font: 600 19px/1.3 var(--serif); }
 .dialog p { color: var(--ink-2); font-size: 14.5px; }
 .dialog .actions { justify-content: flex-end; margin-top: 8px; }
+.dialog.wide { width: min(600px, 100%); max-height: calc(100vh - 48px); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+/* the changelog of an update: real Markdown, in a box that scrolls on its own so the buttons stay in view */
+.whats-new { min-height: 0; max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule-soft);
+  border-radius: calc(var(--radius) - 4px); padding: 10px 14px; background: var(--paper-2); }
+.whats-new h3 { font: 600 13px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin-bottom: 6px; }
+.whats-new .md { font-size: 13.5px; overflow-wrap: anywhere; }
+.whats-new .md h2 { font: 600 15px/1.35 var(--serif); margin: 12px 0 4px; }
+.whats-new .md h3 { font-size: 13.5px; text-transform: none; letter-spacing: 0; margin: 8px 0 2px; }
+.whats-new .md ul { padding-left: 18px; }
+.whats-new:focus-visible { outline: 2px solid var(--rule); outline-offset: 2px; }
 @media (max-width: 560px) { .danger-row { flex-direction: column; align-items: flex-start; } }
 @media (max-width: 1000px) { .index-mini span { display: none; } }
 
@@ -961,3 +971,14 @@ tr:hover .row-actions, .row-actions:focus-within { opacity: 1; }
 .assist .ans pre, .assist .ans code { white-space: pre-wrap; word-break: break-word; }
 .assist .ans img, .assist .ans table { max-width: 100%; }
 .assist .src span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The app switcher (rail → Apps): the other apps of the WorkStudio family */
+.app-switcher { width: 288px; z-index: 60; }
+.app-switcher .switcher-head { font-size: 12px; color: var(--ink-3); padding: 4px 10px 6px; text-transform: uppercase; letter-spacing: .04em; }
+.app-switcher button, .app-switcher a { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 4px 10px; border-radius: 4px;
+  color: var(--ink); text-decoration: none; font-size: 14px; }
+.app-switcher a:hover, .app-switcher a:focus-visible { background: var(--paper-2); }
+.app-switcher .switcher-name { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.app-switcher .switcher-name small { color: var(--ink-3); font-size: 12px; }
+.app-switcher button:disabled { opacity: .6; cursor: default; }
+.app-switcher .run-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }

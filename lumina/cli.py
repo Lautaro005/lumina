@@ -108,7 +108,8 @@ def serve(port: int, open_browser: bool) -> None:
                 time.sleep(0.5)
         threading.Thread(target=opener, daemon=True).start()
     print(f"Lumina {__version__} → {url}  (Ctrl+C to stop)", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", ws_ping_interval=20)
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", ws_ping_interval=20, server_header=False,
+                access_log=False)
 
 
 def doctor() -> int:

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { BookOpen, FolderOpen, MessageSquareText, Plus, Settings as Cog, ShieldCheck } from "lucide-react";
 import { api, connectLive, fmtClock } from "./api";
-import { IndexStatus, Logo, Toasts, UpdateOverlay, UpdateRail } from "./components";
+import { AppSwitcher, IndexStatus, Logo, Toasts, UpdateOverlay, UpdateRail } from "./components";
 import { useT } from "./i18n";
 import { useStore } from "./store";
 import Chat from "./views/Chat";
@@ -82,6 +82,7 @@ function Rail() {
         <span>{t("nav.local")}</span>
       </div>
       <div className="nav rail-settings">
+        <AppSwitcher />
         <button onClick={() => go("/settings")} aria-current={section === "settings" ? "page" : undefined}>
           <Cog size={19} />
           <span>{t("nav.settings")}</span>

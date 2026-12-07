@@ -1,0 +1,66 @@
+name: Security
+
+# Known vulnerabilities in dependencies and leaked secrets, on every change and once a week (new advisories appear
+# without any change here). The history of these runs is the evidence that dependencies are reviewed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Resolve the dependencies
+        run: uv export --no-dev --no-hashes --no-emit-project --format requirements-txt > requirements-audit.txt
+      # Ignored, with the reason (SECURITY.md → Accepted risks): the ChromaDB advisories below affect its HTTP
+      # server (/api/v2, auth providers, tenants). Lumina only uses chromadb.PersistentClient inside its own process
+      # and never starts that server.
+      - name: Audit
+        run: >
+          uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip --progress-spinner off
+          --ignore-vuln PYSEC-2026-311 --ignore-vuln GHSA-f4j7-r4q5-qw2c
+          --ignore-vuln PYSEC-2026-3813 --ignore-vuln GHSA-2wm9-hf6c-p5cr
+          --ignore-vuln PYSEC-2026-3814 --ignore-vuln GHSA-36p7-vc44-83pf
+          --ignore-vuln PYSEC-2026-3815 --ignore-vuln GHSA-xph7-9rjv-w5fr
+
+  npm:
+    name: npm audit (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [web, apps/desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: ${{ matrix.dir }}
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the history for secrets
+        run: |
+          curl -fsSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner -v .
+        env:
+          GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb

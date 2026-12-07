@@ -28,7 +28,9 @@ log = logging.getLogger("lumina.update")
 
 REPO = os.environ.get("LUMINA_GH_REPO", "Lautaro005/lumina")
 RAW = f"https://raw.githubusercontent.com/{REPO}/main/lumina/__init__.py"
+RAW_CHANGELOG = f"https://raw.githubusercontent.com/{REPO}/main/CHANGELOG.md"
 RELEASES = f"https://github.com/{REPO}/releases"
+MAX_NOTES = 12000
 STATUS = DATA / "update-status.json"
 LOG = LOGS / "update.log"
 CHECK_EVERY = 6 * 3600
@@ -42,6 +44,22 @@ def newer(latest: str, current: str = __version__) -> bool:
     return parse(latest) > parse(current)
 
 
+def release_notes(changelog: str, current: str, latest: str) -> str:
+    """The CHANGELOG sections of the versions after `current` up to `latest`, newest first, as Markdown (the app
+    renders and sanitizes it). Cut at MAX_NOTES characters."""
+    out: list[str] = []
+    for m in re.finditer(r"^## \[([^\]]+)\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S):
+        v = m.group(1)
+        if v.lower() == "unreleased":
+            continue
+        if newer(v, current) and not newer(v, latest):
+            out.append(m.group(0).strip())
+    text = "\n\n".join(out)
+    if len(text) > MAX_NOTES:
+        text = text[:MAX_NOTES].rsplit("\n", 1)[0] + "\n\n…"
+    return text
+
+
 def home() -> Path | None:
     p = Path(os.environ.get("LUMINA_HOME") or Path.home() / ".lumina")
     return p if (p / "lumina.sh").exists() or (p / "lumina.ps1").exists() else None
@@ -52,6 +70,7 @@ class Updater:
         self.latest = ""
         self.checked = 0.0
         self.error = ""
+        self.notes = ""
         self._lock = threading.Lock()
 
     def check(self, force: bool = False) -> dict[str, Any]:
@@ -64,6 +83,14 @@ class Updater:
                     if not m:
                         raise ValueError("no version in the file")
                     self.latest, self.error = m.group(1), ""
+                    self.notes = ""
+                    if newer(self.latest):
+                        try:  # what's new: best effort, the update works without it
+                            c = httpx.get(RAW_CHANGELOG, timeout=8, follow_redirects=True)
+                            c.raise_for_status()
+                            self.notes = release_notes(c.text, __version__, self.latest)
+                        except httpx.HTTPError:
+                            pass
                 except (httpx.HTTPError, ValueError) as e:
                     self.error = f"Could not look for updates: {e}"
                 self.checked = time.time()
@@ -84,7 +111,8 @@ class Updater:
             "state": "running" if running else ("failed" if st.get("state") == "failed" and
                                                 time.time() - st.get("at", 0) < 3600 else "idle"),
             "can_update": home() is not None, "app": os.environ.get("LUMINA_APP") == "1",
-            "releases": RELEASES, "log": self.tail() if running or st.get("state") == "failed" else "",
+            "releases": RELEASES, "notes": self.notes if bool(self.latest) and newer(self.latest) else "",
+            "log": self.tail() if running or st.get("state") == "failed" else "",
         }
 
     def tail(self, n: int = 6) -> str:
