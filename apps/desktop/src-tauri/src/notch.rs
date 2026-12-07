@@ -303,13 +303,17 @@ pub fn state_json() -> Value {
 }
 
 fn fetch(backend: &Backend) -> Option<Value> {
-    let body = ureq::AgentBuilder::new()
-        .timeout(Duration::from_secs(2))
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(2)))
+        .proxy(None)
         .build()
+        .into();
+    let body = agent
         .get(&format!("http://127.0.0.1:{}/api/notch", backend.port))
         .call()
         .ok()?
-        .into_string()
+        .into_body()
+        .read_to_string()
         .ok()?;
     serde_json::from_str(&body).ok()
 }

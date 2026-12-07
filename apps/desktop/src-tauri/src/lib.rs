@@ -114,9 +114,12 @@ impl Backend {
     }
 
     fn agent() -> ureq::Agent {
-        ureq::AgentBuilder::new()
-            .timeout(Duration::from_secs(3))
+        // ureq 3: no proxy (it would read HTTP(S)_PROXY from the environment and route 127.0.0.1 through it).
+        ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(3)))
+            .proxy(None)
             .build()
+            .into()
     }
 
     /// True only when Lumina itself answers on the port (another program could hold it).
@@ -125,7 +128,7 @@ impl Backend {
             .get(&format!("http://127.0.0.1:{}/api/settings", self.port))
             .call()
             .ok()
-            .and_then(|r| r.into_string().ok())
+            .and_then(|r| r.into_body().read_to_string().ok())
             .is_some_and(|body| body.contains("\"stt_engine\""))
     }
 
@@ -141,7 +144,8 @@ impl Backend {
             .get(&format!("http://127.0.0.1:{}/api/status", self.port))
             .call()
             .ok()?
-            .into_string()
+            .into_body()
+            .read_to_string()
             .ok()?;
         let v: serde_json::Value = serde_json::from_str(&body).ok()?;
         v.get("version")?.as_str().map(str::to_string)
@@ -357,9 +361,9 @@ impl Backend {
         }
         let _ = Self::agent()
             .post(&format!("http://127.0.0.1:{}/api/quit", self.port))
-            .set("X-Lumina", "1")
-            .set("Content-Type", "application/json")
-            .send_string("{}");
+            .header("X-Lumina", "1")
+            .header("Content-Type", "application/json")
+            .send("{}");
         let mut guard = self.child.lock().unwrap();
         if let Some(child) = guard.as_mut() {
             let start = Instant::now();
