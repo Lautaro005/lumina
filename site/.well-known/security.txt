@@ -1,0 +1,6 @@
+# Lumina security contact (RFC 9116)
+Contact: https://github.com/Lautaro005/lumina/security/advisories/new
+Policy: https://github.com/Lautaro005/lumina/blob/main/SECURITY.md
+Canonical: https://lautaro005.github.io/lumina/.well-known/security.txt
+Preferred-Languages: en, es
+Expires: 2027-12-31T23:59:59Z

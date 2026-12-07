@@ -1,0 +1,59 @@
+name: Tag release
+
+# When a version bump reaches main, tag it and start the release build. The version comes from lumina/__init__.py and
+# every other file must agree (scripts/check_version.py). A tag that already exists is left alone, so pushes that do not
+# change the version do nothing.
+#
+# Tags pushed with GITHUB_TOKEN do not start other workflows, so this one starts release.yml itself on the new tag
+# (workflow_dispatch is the documented exception).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lumina/__init__.py
+      - CHANGELOG.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the tag
+      actions: write    # start release.yml on it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Every file says the same version
+        run: python3 scripts/check_version.py
+      - name: Create the tag if it is new
+        id: tag
+        run: |
+          VERSION=$(python3 scripts/check_version.py --print)
+          TAG="v${VERSION}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null || git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+            echo "${TAG} already exists; nothing to do."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${TAG}" -m "Lumina ${VERSION}" "${GITHUB_SHA}"
+          git push origin "refs/tags/${TAG}"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Tagged ${GITHUB_SHA} as ${TAG}." >> "$GITHUB_STEP_SUMMARY"
+      - name: Start the release build on the new tag
+        if: steps.tag.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: gh workflow run release.yml --ref "${TAG}" -R "${GITHUB_REPOSITORY}"

@@ -83,10 +83,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -S warning install.sh lumina.sh
+      - name: Every file says the same version (and CHANGELOG has it)
+        run: python3 scripts/check_version.py
       - name: Site files exist and links resolve
         run: |
           for f in site/index.html site/docs/index.html site/changelog/index.html site/privacy/index.html \
-                   site/security/index.html site/404.html site/llms.txt site/sitemap.xml site/robots.txt; do
+                   site/security/index.html site/404.html site/llms.txt site/sitemap.xml site/robots.txt \
+                   site/.well-known/security.txt; do
             test -s "$f" || { echo "missing $f"; exit 1; }
           done
           python3 -c "import xml.dom.minidom,sys; xml.dom.minidom.parse('site/sitemap.xml')"
