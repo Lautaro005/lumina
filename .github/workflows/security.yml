@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Resolve the dependencies
         run: uv export --no-dev --no-hashes --no-emit-project --format requirements-txt > requirements-audit.txt
       # Ignored, with the reason (SECURITY.md → Accepted risks): the ChromaDB advisories below affect its HTTP
