@@ -1,8 +1,8 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, Download, Info, Loader2, Pencil, Trash2, X } from "lucide-react";
-import { api, fmtBytes, type Job, type Model, type Permissions, type PermState } from "./api";
+import { Check, Copy, Download, ExternalLink, Info, LayoutGrid, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { api, fmtBytes, type AppId, type Integrations, type Job, type Model, type Permissions, type PermState } from "./api";
 import { useT } from "./i18n";
 import { useStore } from "./store";
 
@@ -144,8 +144,7 @@ export function UpdateRail() {
         <span><b>{t("update.cta", { v: u.latest })}</b></span>
       </button>
       {ask && (
-        <ConfirmDialog title={t("update.confirmTitle", { v: u.latest })} body={t("update.confirmBody")}
-          confirm={t("update.now")} cancel={t("common.cancel")} busy={busy} onConfirm={run} onCancel={() => setAsk(false)} />
+        <UpdateDialog latest={u.latest} busy={busy} onConfirm={run} onCancel={() => setAsk(false)} />
       )}
     </>
   );
@@ -192,8 +191,10 @@ export function fmtEta(seconds: number): string {
 }
 
 /** A small confirmation window. Escape or a click outside cancels. */
-export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, onCancel }: {
+export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, onCancel, tone = "danger", children }: {
   title: string; body: string; confirm: string; cancel: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
+  /** danger: a red button with a trash can (deleting); primary: the app's main button (updating) */
+  tone?: "danger" | "primary"; children?: ReactNode;
 }) {
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -208,17 +209,45 @@ export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, o
   }, [busy, onCancel]);
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
-      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+      <div className={`dialog${children ? " wide" : ""}`} role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body">
         <h2 id="dlg-title">{title}</h2>
         <p id="dlg-body">{body}</p>
+        {children}
         <div className="actions">
           <button className="btn" onClick={onCancel} disabled={busy}>{cancel}</button>
-          <button ref={ok} className="btn danger-solid" onClick={onConfirm} disabled={busy}>
-            {busy ? <Loader2 size={15} className="spin" /> : <Trash2 size={15} />} {confirm}
+          <button ref={ok} className={`btn ${tone === "danger" ? "danger-solid" : "primary"}`} onClick={onConfirm} disabled={busy}>
+            {busy ? <Loader2 size={15} className="spin" /> : tone === "danger" ? <Trash2 size={15} /> : <Download size={15} />} {confirm}
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+/** "Update to Lumina X?": what the update does and, below, what is new in it (the changelog of every version after
+ * this one, rendered as Markdown and sanitized, in a box that scrolls on its own). */
+export function UpdateDialog({ latest, busy, onConfirm, onCancel }: {
+  latest: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
+}) {
+  const t = useT();
+  const [notes, setNotes] = useState<string | null>(null);
+  useEffect(() => {
+    // CHANGELOG.md wraps its lines at 120 characters; join those continuation lines, since the app's Markdown keeps
+    // single line breaks (chat answers rely on that)
+    api.update().then((u) => setNotes((u.notes || "").replace(/\n[ \t]+(?![-*+] |\d+\. )(?=\S)/g, " ")))
+      .catch(() => setNotes(""));
+  }, []);
+  return (
+    <ConfirmDialog tone="primary" title={t("update.confirmTitle", { v: latest })} body={t("update.confirmBody")}
+      confirm={t("update.now")} cancel={t("common.cancel")} busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
+      {notes === null ? <p className="hint"><Loader2 size={13} className="spin" /> {t("common.loading")}</p>
+        : notes ? (
+          <section className="whats-new" aria-label={t("update.whatsNew")} tabIndex={0}>
+            <h3>{t("update.whatsNew")}</h3>
+            <Markdown text={notes} />
+          </section>
+        ) : null}
+    </ConfirmDialog>
   );
 }
 
@@ -474,4 +503,83 @@ export function guessLang(text: string, fallback: string): string {
   if (es > en * 1.2) return "es";
   if (en > es * 1.2) return "en";
   return fallback;
+}
+
+/** The family of apps, in the order the switcher shows them, with the page each one installs from. */
+export const FAMILY: { id: AppId; name: string; site: string }[] = [
+  { id: "workstudio", name: "AI WorkStudio", site: "https://lautaro005.github.io/workstudio/" },
+  { id: "brain", name: "brain", site: "https://lautaro005.github.io/brain/" },
+  { id: "openblocks", name: "OpenBlocks", site: "https://lautaro005.github.io/openblocks/" },
+  { id: "opencue", name: "OpenCue", site: "https://lautaro005.github.io/opencue/" },
+];
+
+/** The app switcher: a grid button in the rail that lists the other apps of the WorkStudio family, whether each is
+ * open, installed or missing, and opens it (or its install page) in one click, the way a suite's app launcher does. */
+export function AppSwitcher() {
+  const t = useT();
+  const go = useStore((s) => s.go);
+  const toast = useStore((s) => s.toast);
+  const [open, setOpen] = useState(false);
+  const [apps, setApps] = useState<Integrations | null>(null);
+  const [pos, setPos] = useState<{ left: number; bottom: number }>({ left: 8, bottom: 8 });
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    api.integrations().then(setApps).catch(() => setApps(null));
+    const r = btn.current?.getBoundingClientRect();
+    if (r) setPos({ left: Math.max(8, Math.min(r.left, innerWidth - 296)), bottom: Math.max(8, innerHeight - r.top + 6) });
+    const down = (e: MouseEvent) => {
+      if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    setTimeout(() => menu.current?.querySelector<HTMLElement>("button, a")?.focus(), 0);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const launch = async (id: AppId) => {
+    setOpen(false);
+    try {
+      await api.openApp(id);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+  return (
+    <>
+      <button ref={btn} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title={t("switcher.title")}>
+        <LayoutGrid size={19} />
+        <span>{t("switcher.label")}</span>
+      </button>
+      {open && (
+        <div ref={menu} className="menu app-switcher" role="menu" aria-label={t("switcher.title")}
+          style={{ position: "fixed", left: pos.left, bottom: pos.bottom }}>
+          <p className="switcher-head">{t("switcher.title")}</p>
+          {FAMILY.map(({ id, name, site }) => {
+            const a = apps?.[id];
+            const state = !apps ? "" : a?.running ? t("apps.running") : a?.installed ? t("apps.installed") : t("apps.missing");
+            return a?.installed || !apps ? (
+              <button key={id} role="menuitem" onClick={() => launch(id)} disabled={!apps}>
+                <AppLogo id={id} size={22} />
+                <span className="switcher-name"><b>{name}</b><small>{state}</small></span>
+                {a?.running && <i className="run-dot" aria-hidden="true" />}
+              </button>
+            ) : (
+              <a key={id} role="menuitem" href={site} target="_blank" rel="noreferrer noopener" onClick={() => setOpen(false)}>
+                <AppLogo id={id} size={22} />
+                <span className="switcher-name"><b>{name}</b><small>{state} · {t("apps.install")}</small></span>
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            );
+          })}
+          <hr />
+          <button role="menuitem" onClick={() => { setOpen(false); go("/settings"); }}>{t("switcher.manage")}</button>
+        </div>
+      )}
+    </>
+  );
 }

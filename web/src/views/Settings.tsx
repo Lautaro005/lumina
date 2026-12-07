@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Columns2, Download, Info, Loader2, Play, Rows3, RefreshCw, Square, StickyNote, Trash2 } from "lucide-react";
 import { api, type AppId, type Integrations, type Job, type Model, type UpdateInfo } from "../api";
-import { AppLogo, ConfirmDialog, CopyButton, ModelRow, PermissionsPanel, Switch, useModels, useSetting } from "../components";
+import { AppLogo, ConfirmDialog, CopyButton, ModelRow, PermissionsPanel, Switch, UpdateDialog, useModels, useSetting } from "../components";
 import { langName, useT, type Key } from "../i18n";
 import { useStore } from "../store";
 
@@ -198,8 +198,7 @@ function UpdatePanel() {
       {info?.available && !info.can_update && <p className="hint">{t("update.manual")}</p>}
       <Switch checked={!!auto} onChange={setAuto} label={t("update.auto")} />
       {ask && info && (
-        <ConfirmDialog title={t("update.confirmTitle", { v: info.latest })} body={t("update.confirmBody")}
-          confirm={t("update.now")} cancel={t("common.cancel")} busy={busy} onConfirm={run} onCancel={() => setAsk(false)} />
+        <UpdateDialog latest={info.latest} busy={busy} onConfirm={run} onCancel={() => setAsk(false)} />
       )}
     </div>
   );

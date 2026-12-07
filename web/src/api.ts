@@ -71,7 +71,7 @@ export type Assist = { id: string; question: string; answer: string; sources: an
 
 export type UpdateInfo = {
   current: string; latest: string; available: boolean; checked: number; error: string;
-  state: "idle" | "running" | "failed"; can_update: boolean; app: boolean; releases: string; log: string;
+  state: "idle" | "running" | "failed"; can_update: boolean; app: boolean; releases: string; log: string; notes?: string;
 };
 
 export type Meeting = {
