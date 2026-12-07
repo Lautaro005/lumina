@@ -43,6 +43,11 @@ project uses [Semantic Versioning](https://semver.org/).
 - `list_sources` and `query_meetings` (MCP) cap `limit` at 1,000 and 500.
 - DOMPurify 3.5.1 (from 3.4.17; Lumina does not use the affected `SAFE_FOR_TEMPLATES` mode).
 
+### Fixed
+- **Linux desktop builds no longer fail on a flaky package mirror.** The 0.2.3 release shipped without the Linux
+  AppImage and `.deb` because the build machine could not reach Ubuntu's package mirror; installing the build
+  dependencies now retries, in the release and in CI.
+
 ### Changed
 - README: the MCP section lists all ten tools (`save_meeting_to_openblocks` was missing) and the WorkStudio family
   section mentions the app switcher.
