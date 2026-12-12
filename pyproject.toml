@@ -16,7 +16,7 @@ dependencies = [
   "soundcard>=0.4.3; sys_platform != 'darwin'",
   "onnxruntime>=1.20",
   "onnx-asr[hub]>=0.7",
-  "faster-whisper>=1.1",
+  "faster-whisper>=1.2.1",
   "tokenizers>=0.20",
   "huggingface-hub>=2.6.0",
   "chromadb>=1.5.9",
