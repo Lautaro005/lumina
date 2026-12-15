@@ -201,6 +201,10 @@ only an audit firm issues a SOC 2 report and only an accredited body certifies I
   no fixed version yet). They affect ChromaDB's HTTP server (`/api/v2`, its auth providers and tenants). Lumina only
   uses `chromadb.PersistentClient` inside its own process and never starts that server, so they are not reachable.
   They are ignored by name in the *Security* workflow and reviewed when ChromaDB ships a fix. (Reviewed 2026-12-07.)
+- **orjson advisories** (GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p, GHSA-xx49-6mph-j9xm, GHSA-x24x-6cph-g679; no fixed
+  version yet, every release up to 3.13.0 is affected). orjson comes in through ChromaDB, which calls it only in its HTTP
+  server and its `HttpClient`. Lumina uses neither, so the affected code does not run. They are ignored by name in the
+  *Security* workflow and come out of the list when orjson ships a fix. (Reviewed 2026-12-15.)
 - **`?token=` for MCP over HTTP.** Kept for clients that cannot send headers. Lumina itself never logs query strings.
 - **Unsigned installers.** Known; see the changelog.
 

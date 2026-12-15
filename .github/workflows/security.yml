@@ -26,6 +26,8 @@ jobs:
       # Ignored, with the reason (SECURITY.md → Accepted risks): the ChromaDB advisories below affect its HTTP
       # server (/api/v2, auth providers, tenants). Lumina only uses chromadb.PersistentClient inside its own process
       # and never starts that server.
+      # orjson (pulled in by chromadb) has four advisories with no fixed version (every release up to 3.13.0).
+      # ChromaDB calls orjson only in that same HTTP server and in its HttpClient, which Lumina never uses either.
       - name: Audit
         run: >
           uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip --progress-spinner off
@@ -33,6 +35,10 @@ jobs:
           --ignore-vuln PYSEC-2026-3813 --ignore-vuln GHSA-2wm9-hf6c-p5cr
           --ignore-vuln PYSEC-2026-3814 --ignore-vuln GHSA-36p7-vc44-83pf
           --ignore-vuln PYSEC-2026-3815 --ignore-vuln GHSA-xph7-9rjv-w5fr
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln GHSA-8w9h-qcf8-jg86
+          --ignore-vuln PYSEC-2026-4404 --ignore-vuln GHSA-gxwc-9pfr-x84p
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln GHSA-xx49-6mph-j9xm
+          --ignore-vuln PYSEC-2026-4406 --ignore-vuln GHSA-x24x-6cph-g679
 
   npm:
     name: npm audit (${{ matrix.dir }})
