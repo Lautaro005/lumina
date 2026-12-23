@@ -135,7 +135,7 @@ export default function Sources() {
 
       {removing && (
         <ConfirmDialog title={t(removing.kind === "note" ? "sources.removeNoteTitle" : "sources.removeTitle")}
-          body={`“${removing.title}” — ${t(removing.kind === "note" ? "sources.removeNoteBody" : "sources.removeBody")}`}
+          body={`“${removing.title}” ${t(removing.kind === "note" ? "sources.removeNoteBody" : "sources.removeBody")}`}
           confirm={t(removing.kind === "note" ? "common.delete" : "common.remove")} cancel={t("common.cancel")}
           onConfirm={() => remove(removing.id)} onCancel={() => setRemoving(null)} />
       )}
@@ -150,13 +150,13 @@ export default function Sources() {
               <button className="btn primary" onClick={() => pick("folder")}><FolderOpen size={16} /> {t("sources.addFolder")}</button>
               <button className="btn" onClick={() => pick("file")}><Upload size={16} /> {t("sources.addFiles")}</button>
               <button className="btn" onClick={() => setNote({ title: "", text: "" })}><NotebookPen size={16} /> {t("sources.newNote")}</button>
-              <label className="switch" style={{ marginLeft: "auto" }}>
+              <label className="switch">
                 <input type="checkbox" role="switch" checked={watch} onChange={(e) => setWatch(e.target.checked)} />
                 <span>{t("sources.watch")}</span>
               </label>
             </div>
             <form className="addbar" onSubmit={(e) => { e.preventDefault(); add(path); }}>
-              <input className="input" style={{ flex: 1 }} placeholder={t("sources.path")} value={path} onChange={(e) => setPath(e.target.value)} aria-label={t("sources.path")} />
+              <input className="input" placeholder={t("sources.path")} value={path} onChange={(e) => setPath(e.target.value)} aria-label={t("sources.path")} />
               <button className="btn" type="submit" disabled={!path.trim()}>{isUrl(path) ? <><Globe size={16} /> {t("web.read")}</> : t("sources.add")}</button>
             </form>
             <div className="hint">{over ? t("sources.drop") : t("sources.counts", status.kb)}</div>
@@ -175,7 +175,7 @@ export default function Sources() {
                 <button className="btn sm ghost icon" aria-label={t("common.cancel")} onClick={() => setWeb(null)}><X size={15} /></button>
               </div>
               {web.busy === "read" && <p className="hint"><Loader2 size={14} className="spin" /> {t("web.reading")}</p>}
-              {web.error && <p className="hint" style={{ color: "var(--margin-ink)" }}>{web.error}</p>}
+              {web.error && <p className="hint" role="alert" style={{ color: "var(--danger)" }}>{web.error}</p>}
               {web.preview && (
                 <>
                   <p className="web-excerpt">{web.preview.chars > 400 ? `${web.preview.excerpt.trimEnd().replace(/[.…\s]+$/, "")}…` : web.preview.excerpt}</p>
@@ -197,10 +197,10 @@ export default function Sources() {
           )}
 
           {note && (
-            <form className="panel" style={{ padding: 16, display: "grid", gap: 10 }}
+            <form className="panel note-edit"
               onSubmit={async (e) => { e.preventDefault(); await api.addNote(note.title || "Note", note.text); setNote(null); load(); }}>
-              <input className="input" placeholder={t("sources.noteTitle")} value={note.title} onChange={(e) => setNote({ ...note, title: e.target.value })} autoFocus />
-              <textarea className="input" rows={6} placeholder={t("sources.noteText")} value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
+              <input className="input" aria-label={t("sources.noteTitle")} placeholder={t("sources.noteTitle")} value={note.title} onChange={(e) => setNote({ ...note, title: e.target.value })} autoFocus />
+              <textarea className="input" rows={6} aria-label={t("sources.noteText")} placeholder={t("sources.noteText")} value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
               <div className="actions" style={{ justifyContent: "flex-end" }}>
                 <button type="button" className="btn ghost" onClick={() => setNote(null)}>{t("common.cancel")}</button>
                 <button type="submit" className="btn primary" disabled={!note.text.trim()}>{t("common.save")}</button>
@@ -209,7 +209,7 @@ export default function Sources() {
           )}
 
           {top.length === 0 && meetings.length === 0 ? (
-            <div className="panel empty"><p style={{ maxWidth: "60ch" }}>{t("sources.empty")}</p></div>
+            <div className="panel empty"><p>{t("sources.empty")}</p></div>
           ) : top.length > 0 && (
             <table className="table">
               <tbody>
@@ -259,7 +259,7 @@ export default function Sources() {
                                 }} />
                             </div>
                             {busy && <ProgressBar value={kids.length ? ready / kids.length : 0} label={t("sources.index.files", { done: ready, total: kids.length })} />}
-                            {s.error && s.status === "error" && <div className="hint" style={{ color: "var(--margin-ink)", marginTop: 6 }}>{s.error}</div>}
+                            {s.error && s.status === "error" && <div className="hint" style={{ color: "var(--danger)", marginTop: 6 }}>{s.error}</div>}
                           </div>
                         </div>
                       </td>
@@ -321,7 +321,7 @@ export default function Sources() {
                           <span className="kind-ic"><FileAudio size={17} /></span>
                           <div>
                             <div className="src-title">{m.title || t("common.untitled")}</div>
-                            {m.summary?.overview && <div className="src-path">{m.summary.overview}</div>}
+                            {m.summary?.overview && <div className="src-sum">{m.summary.overview}</div>}
                             <div className="t-tags">
                               <span className="chip ok">{t("sources.status.ready")}</span>
                               <span className="chip">{new Date((m.started || m.created) * 1000).toLocaleDateString()}</span>
@@ -343,12 +343,12 @@ export default function Sources() {
             <h2>{t("sources.test")}</h2>
             <div className="search-wrap" style={{ maxWidth: "none" }}>
               <Search size={16} />
-              <input className="input" placeholder={t("sources.testPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input" aria-label={t("sources.testPlaceholder")} placeholder={t("sources.testPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
-            {hits && hits.length === 0 && <p className="hint">—</p>}
+            {hits && hits.length === 0 && <p className="hint">{t("sources.noHits")}</p>}
             {hits && hits.map((h) => (
               <div key={h.id} className="hit">
-                <b>{h.title} <span className="chip blue" style={{ height: 18, fontSize: 11 }}>{Math.round(h.score * 100)}%</span></b>
+                <b>{h.title} <span className="chip">{Math.round(h.score * 100)}%</span></b>
                 <p>{h.text}</p>
               </div>
             ))}

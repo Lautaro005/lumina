@@ -6,19 +6,19 @@ import { api, fmtBytes, type AppId, type Integrations, type Job, type Model, typ
 import { useT } from "./i18n";
 import { useStore } from "./store";
 
-/** The Lumina mark: an L, and a dot of light. */
 /** The logo of one app of the family (brain, OpenCue, OpenBlocks, AI WorkStudio), served from /apps/<id>.svg. */
 export function AppLogo({ id, size = 18 }: { id: "brain" | "opencue" | "openblocks" | "workstudio"; size?: number }) {
   return <img className="app-logo" src={`/apps/${id}.svg`} width={size} height={size} alt="" aria-hidden="true" draggable={false} />;
 }
 
-export function Logo({ size = 28 }: { size?: number; onCover?: boolean }) {
+/** The Lumina mark: an L, and a dot of light. */
+export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="#20242c" stroke="#fff" strokeOpacity=".16" />
+      <rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="#111" stroke="#fff" strokeOpacity=".16" />
       <g transform="translate(-1 0)">
         <path d="M11.5 8v14a2.5 2.5 0 0 0 2.5 2.5h7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="21.2" cy="10.6" r="2.5" fill="#7b9be0" />
+        <circle cx="21.2" cy="10.6" r="2.5" fill="#ffd21f" />
       </g>
     </svg>
   );
@@ -376,7 +376,7 @@ export function ContextMenu({ at, onRename, onDelete, onClose }: {
   return (
     <div ref={ref} className="menu ctx-menu" role="menu" style={{ left: pos.x, top: pos.y }} onKeyDown={arrows} onContextMenu={(e) => e.preventDefault()}>
       <button role="menuitem" onClick={() => { onClose(); onRename(); }}><Pencil size={16} /> {t("common.rename")}</button>
-      <button role="menuitem" style={{ color: "var(--margin-ink)" }} onClick={() => { onClose(); onDelete(); }}><Trash2 size={16} /> {t("common.delete")}</button>
+      <button role="menuitem" className="is-danger" onClick={() => { onClose(); onDelete(); }}><Trash2 size={16} /> {t("common.delete")}</button>
     </div>
   );
 }
@@ -619,7 +619,7 @@ export function AppSwitcher() {
             );
           })}
           <hr />
-          <button role="menuitem" onClick={() => { setOpen(false); go("/settings"); }}>{t("switcher.manage")}</button>
+          <button role="menuitem" onClick={() => { setOpen(false); go("/settings/apps"); }}>{t("switcher.manage")}</button>
         </div>
       )}
     </>

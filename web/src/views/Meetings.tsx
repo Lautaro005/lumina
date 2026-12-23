@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FileAudio, Loader2, Plus, Search } from "lucide-react";
+import { FileAudio, Loader2, Search } from "lucide-react";
 import { api, fmtClock, type Meeting } from "../api";
 import { ConfirmDialog, ContextMenu, RenameInput, RowMenuButton } from "../components";
 import { useT } from "../i18n";
@@ -62,7 +62,6 @@ export default function Meetings() {
         <div className="actions">
           <input ref={fileRef} type="file" accept="audio/*,video/*" hidden onChange={(e) => importFile(e.target.files?.[0])} />
           <button className="btn" onClick={() => fileRef.current?.click()}><FileAudio size={16} /> {t("meeting.import")}</button>
-          <button className="btn primary" onClick={create}><Plus size={16} /> {t("nav.new")}</button>
         </div>
       </div>
 
@@ -71,11 +70,11 @@ export default function Meetings() {
           <Search size={16} />
           <input className="input" placeholder={t("list.search")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("list.search")} />
         </div>
-        <select className="input" style={{ width: "auto" }} value={tag} onChange={(e) => setTag(e.target.value)} aria-label={t("common.tags")}>
+        <select className="input" value={tag} onChange={(e) => setTag(e.target.value)} aria-label={t("common.tags")}>
           <option value="">{t("list.allTags")}</option>
           {tags.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
-        <select className="input" style={{ width: "auto" }} value={range} onChange={(e) => setRange(e.target.value)} aria-label={t("list.date")}>
+        <select className="input" value={range} onChange={(e) => setRange(e.target.value)} aria-label={t("list.date")}>
           <option value="0">{t("list.anyDate")}</option>
           <option value="7">{t("list.week")}</option>
           <option value="30">{t("list.month")}</option>
@@ -87,7 +86,7 @@ export default function Meetings() {
           onRename={() => setRenaming(menu.id)} onDelete={() => setDeleting(rows?.find((x) => x.id === menu.id) ?? null)} />
       )}
       {deleting && (
-        <ConfirmDialog title={t("meeting.deleteTitle")} body={`“${deleting.title || t("common.untitled")}” — ${t("meeting.deleteConfirm")}`}
+        <ConfirmDialog title={t("meeting.deleteTitle")} body={`“${deleting.title || t("common.untitled")}” ${t("meeting.deleteConfirm")}`}
           confirm={t("common.delete")} cancel={t("common.cancel")} onConfirm={() => remove(deleting)} onCancel={() => setDeleting(null)} />
       )}
 
@@ -97,7 +96,7 @@ export default function Meetings() {
           {!filtered && <p>{t("list.emptyHint")}</p>}
           {!filtered && (
             <div className="actions" style={{ justifyContent: "center" }}>
-              <button className="btn record" onClick={create}><span className="dot" style={{ background: "#fff" }} /> {t("meeting.start")}</button>
+              <button className="btn record" onClick={create}><span className="dot" /> {t("meeting.start")}</button>
               <button className="btn" onClick={() => fileRef.current?.click()}><FileAudio size={16} /> {t("meeting.import")}</button>
             </div>
           )}
@@ -121,7 +120,7 @@ export default function Meetings() {
                   onContextMenu={(e) => { e.preventDefault(); setMenu({ id: m.id, x: e.clientX, y: e.clientY }); }}>
                   <td className="date">
                     {d.toLocaleDateString(t.lang, { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" })}
-                    <div style={{ color: "var(--ink-3)", fontSize: 12.5 }}>{d.toLocaleTimeString(t.lang, { hour: "2-digit", minute: "2-digit" })}</div>
+                    <small>{d.toLocaleTimeString(t.lang, { hour: "2-digit", minute: "2-digit" })}</small>
                   </td>
                   <td>
                     <div className="t-title">
@@ -129,13 +128,13 @@ export default function Meetings() {
                         ? <RenameInput value={m.title} label={t("common.rename")} onSave={(v) => rename(m.id, v)} onCancel={() => setRenaming("")} />
                         : (m.title || t("common.untitled"))}{" "}
                       {(m.status === "live" || liveId === m.id) && (m.tags.includes("imported") || m.audio
-                        ? <span className="chip blue" style={{ verticalAlign: 2 }}><Loader2 size={12} className="spin" /> {t("list.transcribing")}</span>
-                        : <span className="chip live" style={{ verticalAlign: 2 }}><i className="dot live" /> {t("list.live")}</span>)}
+                        ? <span className="chip blue"><Loader2 size={12} className="spin" /> {t("list.transcribing")}</span>
+                        : <span className="chip live"><i className="dot live" /> {t("list.live")}</span>)}
                     </div>
                     {m.summary?.overview && <div className="t-sub">{m.summary.overview}</div>}
                     {m.tags.length > 0 && <div className="t-tags">{m.tags.map((x) => <span key={x} className="tag">{x}</span>)}</div>}
                   </td>
-                  <td className="num">{m.duration ? fmtClock(m.duration) : "—"}</td>
+                  <td className="num">{m.duration ? fmtClock(m.duration) : ""}</td>
                   <td className="more"><RowMenuButton name={m.title || t("common.untitled")} onOpen={(at) => setMenu({ id: m.id, ...at })} /></td>
                 </tr>
               );

@@ -32,9 +32,9 @@ function Rail() {
   const toast = useStore((s) => s.toast);
   const section = route.split("/")[1];
   const items = [
-    { id: "meetings", icon: BookOpen, label: t("nav.meetings") },
-    { id: "sources", icon: FolderOpen, label: t("nav.sources") },
-    { id: "chat", icon: MessageSquareText, label: t("nav.chat") },
+    { id: "meetings", icon: BookOpen, label: t("nav.meetings"), short: t("nav.meetings") },
+    { id: "sources", icon: FolderOpen, label: t("nav.sources"), short: t("nav.sources") },
+    { id: "chat", icon: MessageSquareText, label: t("nav.chat"), short: t("nav.chatShort") },
   ];
   const newMeeting = async () => {
     try {
@@ -49,18 +49,18 @@ function Rail() {
     <nav className="rail" aria-label="Lumina">
       <a className="brand" href="#/meetings">
         <Logo />
-        <span className="brand-word">lumina</span>
+        <span className="brand-word">Lumina</span>
       </a>
-      <button className="rail-new" onClick={newMeeting}>
+      <button className="btn primary rail-new" onClick={newMeeting}>
         <Plus size={18} strokeWidth={2.5} />
-        <span>{t("nav.new")}</span>
+        <span className="full">{t("nav.new")}</span><span className="short">{t("nav.newShort")}</span>
       </button>
       <div className="nav">
-        {items.map(({ id, icon: Icon, label }) => (
+        {items.map(({ id, icon: Icon, label, short }) => (
           <button key={id} onClick={() => go(`/${id}`)}
             aria-current={section === id || (id === "meetings" && section === "meeting") ? "page" : undefined}>
             <Icon size={19} />
-            <span>{label}</span>
+            <span className="full">{label}</span><span className="short">{short}</span>
           </button>
         ))}
       </div>
@@ -77,8 +77,8 @@ function Rail() {
         <UpdateRail />
       </div>
       {/* the privacy line, a thin rule, then Settings at the very bottom */}
-      <div className="rail-foot">
-        <ShieldCheck size={16} />
+      <div className="rail-foot" title={t("nav.local")}>
+        <ShieldCheck size={15} aria-hidden="true" />
         <span>{t("nav.local")}</span>
       </div>
       <div className="nav rail-settings">
@@ -137,7 +137,7 @@ export default function App() {
   if (!status) {
     return (
       <div className="setup">
-        <div className="empty"><Logo size={40} onCover={false} /><p>{t("common.loading")}</p></div>
+        <div className="empty"><Logo size={40} /><p>{t("common.loading")}</p></div>
       </div>
     );
   }
@@ -149,7 +149,7 @@ export default function App() {
   else if (section === "meeting" && id) view = <MeetingView key={id} id={id} />;
   else if (section === "sources") view = <Sources />;
   else if (section === "chat") view = <Chat chatId={id} />;
-  else if (section === "settings") view = <Settings />;
+  else if (section === "settings") view = <Settings section={id} />;
   else view = <Meetings />;
 
   return (
