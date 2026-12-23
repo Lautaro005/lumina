@@ -60,5 +60,6 @@ python3 -m http.server 8790 -d site         # la landing, en otra terminal: http
 
 ## Pendiente
 
-- Dirección visual común de la familia (se aprueba en WorkStudio) y permiso para instalar Impeccable, Emil Kowalski y Scroll Craft.
+- Dirección visual común de la familia (se aprueba en WorkStudio).
+- Herramientas listas, instaladas fuera del repo con el sí de Lautaro: Taste, Impeccable, Emil Kowalski, Scroll Craft y Playwright.
 - Etapas 1 a 5.
