@@ -3,6 +3,34 @@
 All notable changes to Lumina are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-23
+
+### Added
+- **MCP by URL, for AIs in the cloud.** Settings → Agents → **By URL** gives Claude.ai, ChatGPT, Manus and other agents on
+  the web an address to search and read your meetings, files and notes. It is off by default and read-only unless you change
+  it, the address carries a secret you can renew, and a button tests it from the outside. Publish it with Tailscale Funnel
+  (free, and the URL never changes), ngrok, or Cloudflare with or without an account.
+- **One Tailscale URL for the family.** Tailscale gives one URL per computer, so Lumina takes turns with brain, OpenBlocks,
+  Spaces and AI WorkStudio: opening it in WorkStudio turns Lumina's off and says so, and Lumina asks before taking it from
+  another app. WorkStudio's URL already includes Lumina, so with WorkStudio that is the one to use.
+- **A menu on every meeting and chat** (the "..." button) with rename and delete, which were only in the right-click menu.
+- `scripts/demo.py` opens Lumina with sample meetings in its own folder, to try a change without touching your data.
+
+### Changed
+- **New design.** Lumina is now a Cornell notebook: your words to the left of the red margin, what Lumina wrote to the right
+  with the key phrase highlighted, and the summary at the foot. New type, colours and logo colour, in light and dark. The
+  website has the same look and shows the real app.
+- **Cornell rows is the default view** for new installs. Yours stays as you had it; change it in Settings → General.
+- **Settings shows one section at a time**, and phones get a bar at the bottom, the list of chats and every section of
+  Settings.
+- Removing a source or deleting a note asks first. Lists keep their place when you come back to them.
+- Dialogs keep the keyboard focus, menus work with the arrow keys, and buttons are 44px on touch screens.
+
+### Fixed
+- Double bullets in enhanced notes, and the transcript bar covering the end of the notes.
+- The browser tab showed an old logo.
+- MCP tools that need the app (rewrite a summary, save a meeting) find it when Lumina runs on another port.
+
 ## [0.2.4] - 2026-12-07
 
 ### Added

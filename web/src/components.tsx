@@ -206,8 +206,9 @@ export function trapTab(e: React.KeyboardEvent<HTMLElement>) {
 /** A small confirmation window. Escape or a click outside cancels. */
 export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, onCancel, tone = "danger", children }: {
   title: string; body: string; confirm: string; cancel: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
-  /** danger: a red button with a trash can (deleting); primary: the app's main button (updating) */
-  tone?: "danger" | "primary"; children?: ReactNode;
+  /** danger: a red button with a trash can (deleting); primary: the app's main button (updating); plain: the
+   * same button without an icon */
+  tone?: "danger" | "primary" | "plain"; children?: ReactNode;
 }) {
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -229,7 +230,7 @@ export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, o
         <div className="actions">
           <button className="btn" onClick={onCancel} disabled={busy}>{cancel}</button>
           <button ref={ok} className={`btn ${tone === "danger" ? "danger-solid" : "primary"}`} onClick={onConfirm} disabled={busy}>
-            {busy ? <Loader2 size={15} className="spin" /> : tone === "danger" ? <Trash2 size={15} /> : <Download size={15} />} {confirm}
+            {busy ? <Loader2 size={15} className="spin" /> : tone === "danger" ? <Trash2 size={15} /> : tone === "primary" ? <Download size={15} /> : null} {confirm}
           </button>
         </div>
       </div>

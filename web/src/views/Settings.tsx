@@ -4,6 +4,7 @@ import { api, type AppId, type Integrations, type Job, type Model, type UpdateIn
 import { AppLogo, ConfirmDialog, CopyButton, ModelRow, PermissionsPanel, Switch, UpdateDialog, useModels, useSetting } from "../components";
 import { langName, useT, type Key } from "../i18n";
 import { modelNote } from "../modelNotes";
+import { RemoteAccess } from "./RemoteAccess";
 import { useStore } from "../store";
 
 const EU25 = ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "ru", "sk", "sl", "es", "sv", "uk"];
@@ -736,6 +737,7 @@ export default function Settings({ section }: { section?: string }) {
 
           <Section id="agents" title={t("settings.agents")}>
             <p className="lead">{t("settings.agentsLead")}</p>
+            <h3>{t("settings.agentsHere")}</h3>
             {agents && (
               <>
                 <div className="field">
@@ -750,6 +752,7 @@ export default function Settings({ section }: { section?: string }) {
               </>
             )}
             <p className="hint">{t("settings.tools")}</p>
+            <RemoteAccess />
           </Section>
 
           <Section id="delete" title={t("settings.delete")}>

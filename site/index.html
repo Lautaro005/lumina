@@ -6,7 +6,9 @@
 <title>Lumina · Meeting notes that write themselves, on your computer</title>
 <meta name="description" content="Lumina transcribes your meetings and classes on your computer, turns your shorthand into full notes and answers questions from your files. Free, no account, macOS, Windows and Linux.">
 <link rel="canonical" href="https://lautaro005.github.io/lumina/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
 <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
 <meta name="theme-color" content="#ffd21f">
 <meta property="og:type" content="website">
@@ -18,9 +20,9 @@
 <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="assets/site.css?v=0.2.4">
+<link rel="stylesheet" href="assets/site.css?v=0.3.0">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lumina","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"0.2.4","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Local-first meeting notes and knowledge base: live transcription, enhanced notes, summaries, RAG chat and an MCP server, all on your device.","url":"https://lautaro005.github.io/lumina/","downloadUrl":"https://github.com/Lautaro005/lumina/releases/latest","license":"https://github.com/Lautaro005/lumina/blob/main/LICENSE"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lumina","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"0.3.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Local-first meeting notes and knowledge base: live transcription, enhanced notes, summaries, RAG chat and an MCP server, all on your device.","url":"https://lautaro005.github.io/lumina/","downloadUrl":"https://github.com/Lautaro005/lumina/releases/latest","license":"https://github.com/Lautaro005/lumina/blob/main/LICENSE"}
 </script>
 </head>
 <body>
@@ -198,7 +200,7 @@
         <div class="steps">
           <div><h3>Claude Code</h3><div class="cmd"><code id="mcp1">claude mcp add lumina -- lumina mcp</code><button class="copy" data-copy="mcp1" type="button"><span data-t="copy">Copy</span></button></div></div>
           <div><h3>Claude Desktop, Cursor</h3><div class="cmd"><code id="mcp2">{ "mcpServers": { "lumina": { "command": "lumina", "args": ["mcp"] } } }</code><button class="copy" data-copy="mcp2" type="button"><span data-t="copy">Copy</span></button></div></div>
-          <div><h3 data-t="a3.t">Any client with a URL</h3><p data-t="a3.p"><code>http://127.0.0.1:47770/mcp</code> with the token from Settings, Agents. It answers only on this computer.</p></div>
+          <div><h3 data-t="a3.t">Any client with a URL</h3><p data-t="a3.p"><code>http://127.0.0.1:47770/mcp</code> on this computer, or an address for Claude.ai, ChatGPT and others in the cloud. That one is off until you turn it on.</p></div>
         </div>
         <ul class="family" aria-label="Other apps of the family" data-t-label="fam">
           <li><img src="assets/apps/brain.svg" alt="" width="44" height="44"><div><b>brain</b><span data-t="fb">Keeps your meetings in one memory for all your AIs.</span></div></li>
@@ -251,7 +253,7 @@
             <button role="tab" data-os="win" aria-selected="false">Windows</button>
           </div>
           <p class="after" data-after>Paste it in <b>Terminal</b>. Then type <code>lumina</code> to open it, or <code>lumina app</code> for the desktop app.</p>
-          <p class="after"><span class="chip">Version 0.2.4</span>. <span data-t="z.rel">Free, for macOS, Windows and Linux. You can also <a href="https://github.com/Lautaro005/lumina/releases/latest">download an installer</a>.</span></p>
+          <p class="after"><span class="chip">Version 0.3.0</span>. <span data-t="z.rel">Free, for macOS, Windows and Linux. You can also <a href="https://github.com/Lautaro005/lumina/releases/latest">download an installer</a>.</span></p>
         </div>
     </div>
   </section>
@@ -259,7 +261,7 @@
 
 <footer class="site">
   <div class="wrap">
-    <span data-t="ft">Free to use, not to sell. Made by Lautaro Silva Sikora.</span>
+    <span data-t="ft">Free to use, not to sell.</span>
     <nav aria-label="Footer" data-t-label="foot">
       <a href="docs/">Docs</a>
       <a href="changelog/" data-t="ft1">Changelog</a>
@@ -272,7 +274,7 @@
     </nav>
   </div>
 </footer>
-<script src="assets/es.js?v=0.2.4" defer></script>
-<script src="assets/site.js?v=0.2.4" defer></script>
+<script src="assets/es.js?v=0.3.0" defer></script>
+<script src="assets/site.js?v=0.3.0" defer></script>
 </body>
 </html>

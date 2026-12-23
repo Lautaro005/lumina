@@ -189,7 +189,8 @@ def test_sending_a_meeting_to_an_agent_reports_its_reply(monkeypatch):
     while time.time() < deadline and not any(e.get("state") == "done" for e in events):
         time.sleep(0.05)
     assert sent["agent"] == "atlas" and "make tasks" in sent["msg"] and "Ana: release notes" in sent["msg"]
-    assert events[-1]["state"] == "done" and events[-1]["text"] == "Done: 1 task"
+    # other parts of the app publish too, so the last event is not always this one
+    assert next(e for e in events if e.get("state") == "done")["text"] == "Done: 1 task"
 
 
 def test_integrations_endpoint_reports_each_app(monkeypatch):

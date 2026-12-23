@@ -6,12 +6,14 @@
 <title>Lumina changelog</title>
 <meta name="description" content="What changed in each version of Lumina.">
 <link rel="canonical" href="https://lautaro005.github.io/lumina/changelog/">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#ffd21f">
 <meta property="og:title" content="Lumina changelog">
 <meta property="og:description" content="What changed in each version of Lumina.">
 <meta property="og:image" content="https://lautaro005.github.io/lumina/assets/og.png">
-<link rel="stylesheet" href="../assets/site.css?v=0.2.4">
+<link rel="stylesheet" href="../assets/site.css?v=0.3.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,12 +38,34 @@
 <main id="main" class="doc">
   <div class="wrap">
     <article class="page">
-      <aside class="doc-nav"><nav aria-label="On this page"><b>On this page</b><a href="#0-2-4-2026-12-07">0.2.4</a><a href="#0-2-3-2026-11-11">0.2.3</a><a href="#0-2-2-2026-11-03">0.2.2</a><a href="#0-2-1-2026-11-01">0.2.1</a><a href="#0-2-0-2026-10-31">0.2.0</a><a href="#0-1-8-2026-10-28">0.1.8</a><a href="#0-1-7-2026-10-28">0.1.7</a><a href="#0-1-6-2026-10-25">0.1.6</a><a href="#0-1-5-2026-10-24">0.1.5</a><a href="#0-1-4-2026-10-24">0.1.4</a><a href="#0-1-3-2026-10-24">0.1.3 - 2026-10-24</a><a href="#0-1-2-2026-10-23">0.1.2 - 2026-10-23</a><a href="#0-1-1-2026-10-23">0.1.1 - 2026-10-23</a><a href="#0-1-0-2026-10-22">0.1.0 - 2026-10-22</a></nav></aside>
+      <aside class="doc-nav"><nav aria-label="On this page"><b>On this page</b><a href="#0-3-0-2026-12-23">0.3.0</a><a href="#0-2-4-2026-12-07">0.2.4</a><a href="#0-2-3-2026-11-11">0.2.3</a><a href="#0-2-2-2026-11-03">0.2.2</a><a href="#0-2-1-2026-11-01">0.2.1</a><a href="#0-2-0-2026-10-31">0.2.0</a><a href="#0-1-8-2026-10-28">0.1.8</a><a href="#0-1-7-2026-10-28">0.1.7</a><a href="#0-1-6-2026-10-25">0.1.6</a><a href="#0-1-5-2026-10-24">0.1.5</a><a href="#0-1-4-2026-10-24">0.1.4</a><a href="#0-1-3-2026-10-24">0.1.3 - 2026-10-24</a><a href="#0-1-2-2026-10-23">0.1.2 - 2026-10-23</a><a href="#0-1-1-2026-10-23">0.1.1 - 2026-10-23</a><a href="#0-1-0-2026-10-22">0.1.0 - 2026-10-22</a></nav></aside>
       <div class="doc-body">
         <header><h1>Changelog</h1><p>What changed in each version. Lumina follows semantic versioning.</p></header>
         <div class="prose">
 <p>All notable changes to Lumina are listed here. The format follows <a href="https://keepachangelog.com/">Keep a Changelog</a> and the
 project uses <a href="https://semver.org/">Semantic Versioning</a>.</p>
+<h2 id="0-3-0-2026-12-23"><a href="https://github.com/Lautaro005/lumina/releases/tag/v0.3.0">0.3.0</a> - 2026-12-23</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>MCP by URL, for AIs in the cloud.</strong> Settings → Agents → <strong>By URL</strong> gives Claude.ai, ChatGPT, Manus and other agents on the web an address to search and read your meetings, files and notes. It is off by default and read-only unless you change it, the address carries a secret you can renew, and a button tests it from the outside. Publish it with Tailscale Funnel (free, and the URL never changes), ngrok, or Cloudflare with or without an account.</li>
+<li><strong>One Tailscale URL for the family.</strong> Tailscale gives one URL per computer, so Lumina takes turns with brain, OpenBlocks, Spaces and AI WorkStudio: opening it in WorkStudio turns Lumina's off and says so, and Lumina asks before taking it from another app. WorkStudio's URL already includes Lumina, so with WorkStudio that is the one to use.</li>
+<li><strong>A menu on every meeting and chat</strong> (the "..." button) with rename and delete, which were only in the right-click menu.</li>
+<li><code>scripts/demo.py</code> opens Lumina with sample meetings in its own folder, to try a change without touching your data.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>New design.</strong> Lumina is now a Cornell notebook: your words to the left of the red margin, what Lumina wrote to the right with the key phrase highlighted, and the summary at the foot. New type, colours and logo colour, in light and dark. The website has the same look and shows the real app.</li>
+<li><strong>Cornell rows is the default view</strong> for new installs. Yours stays as you had it; change it in Settings → General.</li>
+<li><strong>Settings shows one section at a time</strong>, and phones get a bar at the bottom, the list of chats and every section of Settings.</li>
+<li>Removing a source or deleting a note asks first. Lists keep their place when you come back to them.</li>
+<li>Dialogs keep the keyboard focus, menus work with the arrow keys, and buttons are 44px on touch screens.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Double bullets in enhanced notes, and the transcript bar covering the end of the notes.</li>
+<li>The browser tab showed an old logo.</li>
+<li>MCP tools that need the app (rewrite a summary, save a meeting) find it when Lumina runs on another port.</li>
+</ul>
 <h2 id="0-2-4-2026-12-07"><a href="https://github.com/Lautaro005/lumina/releases/tag/v0.2.4">0.2.4</a> - 2026-12-07</h2>
 <h3>Added</h3>
 <ul>
@@ -288,7 +312,7 @@ warn.</li>
 </main>
 <footer class="site">
   <div class="wrap">
-    <span>Lumina 0.2.4 · Free to use, not to sell</span>
+    <span>Lumina 0.3.0 · Free to use, not to sell</span>
     <nav aria-label="Footer">
       <a href="../">Home</a><a href="../docs/">Docs</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a>
       <a href="../security/">Security</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/Lautaro005/lumina">GitHub</a>
@@ -296,6 +320,6 @@ warn.</li>
     </nav>
   </div>
 </footer>
-<script src="../assets/site.js?v=0.2.4" defer></script>
+<script src="../assets/site.js?v=0.3.0" defer></script>
 </body>
 </html>

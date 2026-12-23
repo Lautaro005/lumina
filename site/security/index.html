@@ -6,12 +6,14 @@
 <title>Lumina security policy</title>
 <meta name="description" content="How to report a vulnerability in Lumina privately, what is in scope and how Lumina protects your data.">
 <link rel="canonical" href="https://lautaro005.github.io/lumina/security/">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#ffd21f">
 <meta property="og:title" content="Lumina security policy">
 <meta property="og:description" content="How to report a vulnerability in Lumina privately, what is in scope and how Lumina protects your data.">
 <meta property="og:image" content="https://lautaro005.github.io/lumina/assets/og.png">
-<link rel="stylesheet" href="../assets/site.css?v=0.2.4">
+<link rel="stylesheet" href="../assets/site.css?v=0.3.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,7 +54,7 @@ handled privately.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>0.2.x</code> (latest: <code>0.2.4</code>)</td>
+<td><code>0.3.x</code> (latest: <code>0.3.0</code>)</td>
 <td>✅</td>
 </tr>
 <tr>
@@ -95,12 +97,21 @@ shown in Settings → Agents (24 random bytes from <code>secrets</code>); the to
 permissions, compared in constant time (<code>hmac.compare_digest</code>, since 0.2.4) and can never be set through the API. A
 <code>?token=</code> query parameter is still accepted for clients that cannot send headers; prefer the header, since a URL can
 end up in a client&#39;s logs.</li>
+<li><strong>MCP by URL (0.3.0).</strong> Off by default. When you turn it on in Settings → Agents, a second server on <code>127.0.0.1:47790</code>
+answers MCP requests and nothing else (no API, no interface), and a tunnel you choose (Tailscale Funnel, ngrok or
+Cloudflare) publishes that port while Lumina is open. The address carries a secret of 24 random bytes, different from the
+local token and compared in constant time; without it every request gets a 404, and making a new one cuts the old
+address at once. It is read-only unless you change it: tools that write are not listed and cannot be called. The settings
+are in <code>remote.json</code> (<code>0600</code>), tunnel tokens reach the tunnel through its environment and never through the command line
+or the API, and the secret is removed from the tunnel log. <code>cloudflared</code> is downloaded only when you press the button
+and is installed only if it matches the SHA256 Cloudflare publishes. <strong>Anyone with the address can read your meetings
+and files</strong>, and what an AI reads goes to its provider: treat the address like a password.</li>
 <li><strong>Data.</strong> Everything lives in the data folder (<code>~/.lumina/data</code> by default): <code>lumina.db</code> (SQLite), <code>chroma/</code> (vector
 index), <code>models/</code>, <code>uploads/</code>, <code>logs/</code> and <code>settings.json</code>. Nothing is sent anywhere by default. No telemetry
 (ChromaDB&#39;s telemetry is turned off).</li>
 <li><strong>What leaves the computer:</strong> a version check (<code>raw.githubusercontent.com</code>, one small file, when Lumina starts and every
 6 hours; Settings → About turns it off), and, only when you ask, model downloads from Hugging Face and GitHub, web search queries
-when the chat&#39;s Web search toggle is on (DuckDuckGo or your SearXNG), and prompts sent to an Ollama, LM Studio, llama.cpp or
+when the chat&#39;s Web search toggle is on (DuckDuckGo or your SearXNG), what an AI reads through the access by URL if you turn it on, and prompts sent to an Ollama, LM Studio, llama.cpp or
 OpenAI-compatible server you configure (which may be remote if you point it at one).</li>
 <li><strong>Untrusted text.</strong> Transcripts, files, web results and MCP inputs are data. The chat and assistance prompts tell the
 model so, and Lumina&#39;s models cannot run commands or tools: the worst a prompt injection can do is change what an answer
@@ -240,7 +251,7 @@ only an audit firm issues a SOC 2 report and only an accredited body certifies I
 </tr>
 <tr>
 <td>Agent access</td>
-<td>Random MCP token, <code>0600</code>, constant-time check, never settable through the API</td>
+<td>Random MCP tokens, <code>0600</code>, constant-time check, never settable through the API; access by URL off and read-only by default</td>
 <td>CC6.1</td>
 <td>A.5.17, A.8.5</td>
 </tr>
@@ -352,7 +363,7 @@ repository and its GitHub releases</li>
 </main>
 <footer class="site">
   <div class="wrap">
-    <span>Lumina 0.2.4 · Free to use, not to sell</span>
+    <span>Lumina 0.3.0 · Free to use, not to sell</span>
     <nav aria-label="Footer">
       <a href="../">Home</a><a href="../docs/">Docs</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a>
       <a href="../security/">Security</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/Lautaro005/lumina">GitHub</a>
@@ -360,6 +371,6 @@ repository and its GitHub releases</li>
     </nav>
   </div>
 </footer>
-<script src="../assets/site.js?v=0.2.4" defer></script>
+<script src="../assets/site.js?v=0.3.0" defer></script>
 </body>
 </html>

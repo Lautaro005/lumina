@@ -6,12 +6,14 @@
 <title>Lumina privacy policy</title>
 <meta name="description" content="Lumina has no servers, accounts or telemetry. What stays on your computer and the few cases where Lumina uses the network.">
 <link rel="canonical" href="https://lautaro005.github.io/lumina/privacy/">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#ffd21f">
 <meta property="og:title" content="Lumina privacy policy">
 <meta property="og:description" content="Lumina has no servers, accounts or telemetry. What stays on your computer and the few cases where Lumina uses the network.">
 <meta property="og:image" content="https://lautaro005.github.io/lumina/assets/og.png">
-<link rel="stylesheet" href="../assets/site.css?v=0.2.4">
+<link rel="stylesheet" href="../assets/site.css?v=0.3.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,17 +42,17 @@
       <div class="doc-body">
         <header><h1>Privacy policy</h1><p>What stays on your computer, and the few times Lumina uses the network.</p></header>
         <div class="prose">
-<p><b>Effective October 22, 2026.</b> This policy covers the Lumina app (the local server, the web interface, the desktop app and the <code>lumina</code> command) and this website.</p>
+<p><b>Effective December 23, 2026.</b> This policy covers the Lumina app (the local server, the web interface, the desktop app and the <code>lumina</code> command) and this website.</p>
 <h2 id="summary">In short</h2>
 <ul>
 <li>Lumina has no servers, no accounts and no telemetry. The author receives nothing about you or your use.</li>
 <li>Your recordings, transcripts, notes, summaries, embeddings, chats, chat attachments and indexed files stay on your computer.</li>
-<li>Lumina connects to the internet only to download models and updates, to search the web when you turn web search on or live assistance looks up a question, and to reach a model server you configure.</li>
+<li>Lumina connects to the internet only to download models and updates, to search the web when you turn web search on or live assistance looks up a question, to reach a model server you configure, and to let an AI in the cloud read your knowledge base if you turn on access by URL.</li>
 <li>Your other local apps (brain, OpenBlocks, OpenCue, AI WorkStudio) are reached only on this computer, when you save a meeting to brain or OpenBlocks, send one to an OpenCue agent or turn on automatic saving. An OpenCue agent that uses an online model shares what you send it with that provider.</li>
 </ul>
 <h2 id="on-device">What stays on your computer</h2>
 <p>Lumina processes audio and text with models that run on your device (Parakeet, Canary, Whisper, Silero VAD, EmbeddingGemma 2, Gemma 4 through llama.cpp, Kokoro). It stores everything in its data folder, <code>~/.lumina/data</code> by default: the SQLite database with meetings, transcripts, notes and chats, the ChromaDB search index, downloaded models, uploaded files, settings and logs. Audio is transcribed as it arrives and is not saved as an audio file, except recordings you import yourself, which are copied into <code>uploads/</code>.</p>
-<p>The Lumina server listens only on <code>127.0.0.1</code> and refuses requests from other machines and from websites open in your browser. The MCP server is available to agents you set up on the same computer; the HTTP endpoint requires a token.</p>
+<p>The Lumina server listens only on <code>127.0.0.1</code> and refuses requests from other machines and from websites open in your browser. The MCP server is available to agents you set up on the same computer; the HTTP endpoint requires a token. Access by URL, for AIs in the cloud, is off until you turn it on.</p>
 <h2 id="network">When Lumina uses the network</h2>
 <table>
 <thead><tr><th>What</th><th>When</th><th>Sent to</th><th>What is sent</th></tr></thead>
@@ -62,6 +64,7 @@
 <tr><td>Web pages you add</td><td>When you press Read page in Sources (or an agent uses add_web_page)</td><td>The site you pasted</td><td>A normal page request from your computer</td></tr>
 <tr><td>Live assistance on the web</td><td>When live assistance is on and your sources do not answer a question asked in a meeting (on by default; Settings → Transcription)</td><td>DuckDuckGo, or your SearXNG</td><td>The question only, never the transcript</td></tr>
 <tr><td>Notes model</td><td>When Lumina writes notes or answers, if you chose a server that is not on this computer</td><td>The server you configured</td><td>Your notes, the transcript and matching passages from your sources</td></tr>
+<tr><td>Access by URL</td><td>Only while you have it on (Settings → Agents, off by default)</td><td>The AI you give the address to, through the tunnel you choose (Tailscale, ngrok or Cloudflare)</td><td>What that AI asks for: search results, meetings, transcripts, notes and files in your sources</td></tr>
 </tbody>
 </table>
 <p>Ollama, LM Studio, llama.cpp and the built-in Gemma 4 run on your computer, so nothing leaves it when you use them. Third-party services have their own privacy policies.</p>
@@ -86,7 +89,7 @@
 </main>
 <footer class="site">
   <div class="wrap">
-    <span>Lumina 0.2.4 · Free to use, not to sell</span>
+    <span>Lumina 0.3.0 · Free to use, not to sell</span>
     <nav aria-label="Footer">
       <a href="../">Home</a><a href="../docs/">Docs</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a>
       <a href="../security/">Security</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/Lautaro005/lumina">GitHub</a>
@@ -94,6 +97,6 @@
     </nav>
   </div>
 </footer>
-<script src="../assets/site.js?v=0.2.4" defer></script>
+<script src="../assets/site.js?v=0.3.0" defer></script>
 </body>
 </html>

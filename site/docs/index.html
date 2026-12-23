@@ -6,12 +6,14 @@
 <title>Lumina docs · Install, meetings, languages, models, MCP</title>
 <meta name="description" content="How to install and use Lumina: recording, enhanced notes, transcription languages, Gemma 4, Ollama, LM Studio and llama.cpp, sources, chat, MCP and your data.">
 <link rel="canonical" href="https://lautaro005.github.io/lumina/docs/">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#ffd21f">
 <meta property="og:title" content="Lumina docs · Install, meetings, languages, models, MCP">
 <meta property="og:description" content="How to install and use Lumina: recording, enhanced notes, transcription languages, Gemma 4, Ollama, LM Studio and llama.cpp, sources, chat, MCP and your data.">
 <meta property="og:image" content="https://lautaro005.github.io/lumina/assets/og.png">
-<link rel="stylesheet" href="../assets/site.css?v=0.2.4">
+<link rel="stylesheet" href="../assets/site.css?v=0.3.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -191,6 +193,22 @@
 <p><b>Claude Desktop, Cursor and other stdio clients:</b></p>
 <pre class="code">{ "mcpServers": { "lumina": { "command": "lumina", "args": ["mcp"] } } }</pre>
 <p><b>Clients that connect to a URL:</b> <code>http://127.0.0.1:47770/mcp</code> with the header <code>Authorization: Bearer &lt;token&gt;</code>. Settings → Agents shows the token and ready-to-copy snippets with the full path to <code>lumina</code>.</p>
+<h3 id="agents-url">AIs in the cloud</h3>
+<p>Claude.ai, ChatGPT, Manus and other agents on the web cannot start a command on your computer. Turn on <b>Settings → Agents → By URL</b>, copy the address and paste it as a custom connector (in Claude.ai: Settings → Connectors). It works while Lumina is open.</p>
+<table>
+<thead><tr><th>Published with</th><th>The address</th><th>You need</th></tr></thead>
+<tbody>
+<tr><td>Tailscale Funnel (recommended)</td><td>Never changes</td><td><a href="https://tailscale.com/download">Tailscale</a> installed and signed in. The first time it asks you to turn Funnel on</td></tr>
+<tr><td>ngrok</td><td>Never changes, with your account's free domain</td><td><a href="https://ngrok.com/download">ngrok</a> and your authtoken</td></tr>
+<tr><td>Cloudflare, no account</td><td>Changes every time it opens</td><td>Nothing: Lumina can download <code>cloudflared</code></td></tr>
+<tr><td>Cloudflare with your domain</td><td>Never changes</td><td>A tunnel in your account that points to <code>http://127.0.0.1:47790</code></td></tr>
+</tbody>
+</table>
+<ul>
+<li><b>The address is a password.</b> Anyone who has it can read your meetings and files. <b>Make a new URL</b> cuts the old one at once.</li>
+<li><b>Read only</b> is on by default: the AI searches and reads. Turn it off to let it also add notes and web pages, rewrite summaries and save meetings.</li>
+<li><b>One Tailscale URL per computer.</b> Lumina, brain, OpenBlocks, Spaces and AI WorkStudio take turns. Taking it in one app turns it off in the other, and Lumina asks before taking it. If you use AI WorkStudio, connect through its URL: it already includes Lumina.</li>
+</ul>
 
 <h2 id="data">Your data</h2>
 <p>Everything is in the data folder, <code>~/.lumina/data</code> (Windows: <code>%USERPROFILE%\.lumina\data</code>; change it with <code>LUMINA_DATA</code>):</p>
@@ -245,7 +263,7 @@ uv run lumina</pre>
 </main>
 <footer class="site">
   <div class="wrap">
-    <span>Lumina 0.2.4 · Free to use, not to sell</span>
+    <span>Lumina 0.3.0 · Free to use, not to sell</span>
     <nav aria-label="Footer">
       <a href="../">Home</a><a href="../docs/">Docs</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a>
       <a href="../security/">Security</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/Lautaro005/lumina">GitHub</a>
@@ -253,6 +271,6 @@ uv run lumina</pre>
     </nav>
   </div>
 </footer>
-<script src="../assets/site.js?v=0.2.4" defer></script>
+<script src="../assets/site.js?v=0.3.0" defer></script>
 </body>
 </html>
