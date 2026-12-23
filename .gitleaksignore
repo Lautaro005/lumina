@@ -1,0 +1,2 @@
+# False positive: an invented ngrok token in a test (tests/test_v030.py), already replaced by an obviously fake value.
+f094b34527b415e82f83cbf780773e9823646d55:tests/test_v030.py:generic-api-key:155

@@ -152,7 +152,7 @@ def test_the_config_is_private_and_starts_off_and_read_only():
 
 
 def test_values_from_settings_are_checked(access):
-    secret = "2abcDEF_ghiJKLmnoPQR-stu"
+    secret = "not-a-real-" + "x" * 24  # built here so the secret scanner does not take it for a key
     changes = remote.clean({"ngrok_token": f"ngrok config add-authtoken {secret}", "ngrok_domain": "https://Me.ngrok-free.app/",
                             "tunnel_token": "", "token": "mine", "x": 1})
     assert changes == {"ngrok_token": secret, "ngrok_domain": "me.ngrok-free.app"}
