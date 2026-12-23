@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Lumina: your short notes on the left of a red margin line, the enhanced notes on the right" width="100%">
+  <img src="assets/banner.png" alt="Lumina: your short notes on the left of a red margin line, the enhanced notes on the right" width="100%">
 </p>
 
 <p align="center">
@@ -13,10 +13,10 @@
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="SECURITY.md">Security</a>
   <br><br>
-  <img alt="Version 0.2.4" src="https://img.shields.io/badge/version-0.2.4-20242c">
-  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-3a6fd8">
-  <img alt="Runs on CPU" src="https://img.shields.io/badge/runs%20on-any%20CPU-23885b">
-  <img alt="License: Apache-2.0 with Commons Clause" src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Commons%20Clause-d9453b">
+  <img alt="Version 0.2.4" src="https://img.shields.io/badge/version-0.2.4-111111">
+  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-111111">
+  <img alt="Runs on CPU" src="https://img.shields.io/badge/runs%20on-any%20CPU-111111">
+  <img alt="License: Apache-2.0 with Commons Clause" src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Commons%20Clause-111111">
 </p>
 
 ---

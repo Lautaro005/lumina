@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lautaro005.github.io/lumina/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
-<meta name="theme-color" content="#f7f8fa">
+<meta name="theme-color" content="#ffd21f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lumina · Meeting notes that write themselves, on your computer">
 <meta property="og:description" content="Live transcription, enhanced notes, summaries and chat over your files. Everything stays on your device.">
@@ -16,249 +16,263 @@
 <meta property="og:image" content="https://lautaro005.github.io/lumina/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/site.css?v=0.2.4">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lumina","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"0.2.4","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Local-first meeting notes and knowledge base: live transcription, enhanced notes, summaries, RAG chat and an MCP server, all on your device.","url":"https://lautaro005.github.io/lumina/","downloadUrl":"https://github.com/Lautaro005/lumina/releases/latest","license":"https://github.com/Lautaro005/lumina/blob/main/LICENSE"}
 </script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
 
-<div class="cover">
+<div class="yellow">
   <div class="wrap">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Lumina home">
+      <a class="brand" href="./" aria-label="Lumina home" data-t-label="home">
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="#111" stroke="#fff" stroke-opacity=".16"/><g transform="translate(-1 0)"><path d="M11.5 8v14a2.5 2.5 0 0 0 2.5 2.5h7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.2" cy="10.6" r="2.5" fill="#ffd21f"/></g></svg>
-        lumina
+        Lumina
       </a>
-      <nav class="topnav" aria-label="Main">
-        <a href="#features">Features</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#models">Models</a>
-        <a href="#agents">Agents</a>
-        <a class="keep" href="docs/">Docs</a>
-        <a class="gh" href="https://github.com/Lautaro005/lumina">GitHub</a>
-        <a class="cta keep" href="#install">Install</a>
+      <nav class="topnav" aria-label="Main" data-t-label="nav">
+        <a href="#features" data-t="n.features">Features</a>
+        <a href="#privacy" data-t="n.privacy">Privacy</a>
+        <a href="#models" data-t="n.models">Models</a>
+        <a href="#agents" data-t="n.agents">Agents</a>
+        <a href="docs/">Docs</a>
+        <a href="https://github.com/Lautaro005/lumina">GitHub</a>
+        <button type="button" data-lang-toggle lang="es" aria-label="ES, ver en español">ES</button>
+        <a class="cta keep" href="#install" data-t="n.install">Install</a>
       </nav>
     </header>
-
-    <article class="sheet" aria-labelledby="title">
-      <div class="sheet-head">
-        <div class="sheet-meta"><span>Weekly review</span><i class="sep"></i><span>Thu 22 Oct, 10:30</span><i class="sep"></i><span>English · Spanish · 97 more</span></div>
-        <h1 id="title">Notes that write themselves, on your computer.</h1>
-        <p class="lead">Lumina listens to your meetings and classes, turns the shorthand you type into the notes you meant to take, and answers questions from your own files. No account. Nothing leaves your device.</p>
-      </div>
-
-      <div class="cornell live" data-demo aria-label="Example: your notes on the left, Lumina's enhanced notes on the right">
-        <span class="clock" aria-hidden="true"><i></i>Listening <span data-clock>12:41</span></span>
-        <div class="colheads" aria-hidden="true"><span>Your notes</span><span>Enhanced notes</span></div>
-        <div class="crow"><div class="c" data-cue>Q3 budget, cut?</div><div class="b" data-body><ul><li>Julián proposes cutting marketing by 10% to fund two support hires.</li><li>Marta wants the impact on leads before Friday.</li></ul></div></div>
-        <div class="crow"><div class="c" data-cue>pricing page → when</div><div class="b" data-body><ul><li>New pricing page goes live <b>November 5</b>.</li><li>Owner: Marta Gómez. Team plan stays at USD 29 per seat.</li></ul></div></div>
-        <div class="crow"><div class="c" data-cue>annual plan?</div><div class="b" data-body><ul><li>Open question: offer a discounted annual plan? Nobody decided; revisit next sync.</li></ul></div></div>
-      </div>
-      <div class="ticker" aria-hidden="true"><b>Transcript</b><div class="line"><span class="who" data-who>Ana</span><span data-line>Do we need an annual plan with a discount?</span></div></div>
-
-      <div class="foot" id="install">
-        <div class="c">
-          <h2>Install in one line</h2>
-          <p>Free. macOS, Windows and Linux. Runs on any recent laptop, no GPU needed.</p>
-        </div>
-        <div class="b" data-install>
-          <div class="tabs" role="tablist" aria-label="Operating system">
-            <button role="tab" data-os="unix" aria-selected="true">macOS · Linux</button>
-            <button role="tab" data-os="win" aria-selected="false">Windows</button>
-          </div>
-          <div class="cmd">
-            <code data-cmd><span class="p">$ </span>curl -fsSL https://lautaro005.github.io/lumina/install.sh | sh</code>
-            <button class="copy" type="button"><span>Copy</span></button>
-          </div>
-          <p class="after" data-after>Paste it in <b>Terminal</b>. Then type <code>lumina</code> to open it, or <code>lumina app</code> for the desktop app.</p>
-          <div class="facts">
-            <span class="chip ok">Transcribed on this device</span>
-            <span class="chip blue">No account</span>
-            <span class="chip">Version 0.2.4</span>
-          </div>
-        </div>
-      </div>
-    </article>
   </div>
 </div>
 
 <main id="main">
-  <section id="features" aria-labelledby="f-title">
-    <div class="wrap">
-      <article class="page list">
-        <header class="page-head">
-          <h2 id="f-title">You write a few words. Lumina writes the rest.</h2>
-          <p>Laid out like the Cornell method: your cues on the left of the red margin line, Lumina's notes on the right, the summary at the foot.</p>
-        </header>
-        <div class="cornell">
-          <div class="crow"><div class="c">Listens<small>mic + computer audio</small></div><div class="b"><p>Records your microphone as <b>You</b> and the computer's audio as <b>Others</b>, so a Zoom, Meet or Teams call is captured from both sides. Words appear as they are spoken.</p></div></div>
-          <div class="crow"><div class="c">Writes your notes<small>Live Enhance</small></div><div class="b"><p>Type “budget?” and Lumina writes who proposed what, with the numbers. Each enhanced note sits on the same line as your cue, and points you did not write down are added underneath.</p></div></div>
-          <div class="crow"><div class="c">Sums it up<small>when the meeting ends</small></div><div class="b"><p>An overview, the decisions, the action items with their owners, the open questions and a title. Export to Markdown, text, subtitles or JSON.</p></div></div>
-          <div class="crow"><div class="c">Helps live<small>Live assistance</small></div><div class="b">
-            <p>When someone asks a real question on the meeting's subject, a short answer appears beside your notes, from your documents or, when they do not have it, from the web.</p>
-            <div class="assist-demo"><q>Who owns the pricing page?</q><p>Marta Gómez owns it; it goes live on November 5 <span class="cite">1</span></p><span>From 1. pricing-plan-2027.md</span></div>
-          </div></div>
-          <div class="crow"><div class="c">Knows your files<small>sources</small></div><div class="b"><p>Add PDFs, Word, PowerPoint, Excel, Markdown, text, HTML or code, or whole folders. Lumina indexes them with EmbeddingGemma 2 and re-indexes a folder when its files change.</p></div></div>
-          <div class="crow"><div class="c">Answers questions<small>chat</small></div><div class="b"><p>Ask “what did we decide about pricing?” across every meeting and file. Every answer cites the passages it used <span class="cite">1</span> <span class="cite">2</span>. Web search is there when you want it, off by default.</p></div></div>
-          <div class="crow"><div class="c">Works with your agents<small>MCP</small></div><div class="b"><p>Claude, Cursor, Codex or any MCP client can search your meetings and files, read a transcript or save a note.</p></div></div>
-          <div class="crow"><div class="c">Reads aloud<small>optional</small></div><div class="b"><p>Hear your notes or an answer with a natural Kokoro voice, or the one your system already has.</p></div></div>
+  <section class="cover yellow" aria-labelledby="title">
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="title" data-t="h1"><span>Write less.</span> <span>Keep it all.</span></h1>
+      <div class="hero-side">
+        <p data-t="sub">Lumina listens to your meetings and classes, and turns your scattered words into full notes. On your computer.</p>
+        <div class="install" data-install>
+          <div class="cmd"><code data-cmd>curl -fsSL https://lautaro005.github.io/lumina/install.sh | sh</code><button class="copy" type="button"><span data-t="copy">Copy</span></button></div>
+          <div class="tabs" role="tablist" aria-label="Operating system" data-t-label="os">
+            <button role="tab" data-os="unix" aria-selected="true">macOS, Linux</button>
+            <button role="tab" data-os="win" aria-selected="false">Windows</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story" data-story>
+      <article class="sheet" aria-label="Example of a page of notes" data-t-label="sheet">
+        <div class="sheet-head"><span data-t="s.left">What you typed</span><span><span data-t="s.right">What Lumina wrote</span><small data-t="s.meta">Example: weekly review, 42 min</small></span></div>
+        <div class="sheet-row">
+          <div class="cue" data-t="r1.cue">Q3 budget, cut?</div>
+          <div class="turn on" data-turn>
+            <p class="said" aria-hidden="true"><b>Julián</b><span data-t="r1.said">What if we take ten percent out of marketing and hire two people for support?</span></p>
+            <p class="note" data-t="r1.note">Julián proposes a <mark>10% cut to marketing</mark> to fund two support hires.</p>
+          </div>
+        </div>
+        <div class="sheet-row">
+          <div class="cue" data-t="r2.cue">pricing page date</div>
+          <div class="turn" data-turn>
+            <p class="said" aria-hidden="true"><b>Marta</b><span data-t="r2.said">The pricing page is ready. It can ship on November fifth, I’ll take it.</span></p>
+            <p class="note" data-t="r2.note">Goes live on <mark>November 5</mark>. Marta Gómez owns it.</p>
+          </div>
+        </div>
+        <div class="sheet-row">
+          <div class="cue" data-t="r3.cue">who talks to legal?</div>
+          <div class="turn" data-turn>
+            <p class="said" aria-hidden="true"><b>Ana</b><span data-t="r3.said">We still need someone to talk to legal. Let’s settle that on Monday.</span></p>
+            <p class="note" data-t="r3.note">Still open. <mark>To be settled on Monday.</mark></p>
+          </div>
+        </div>
+        <div class="sheet-row sheet-sum">
+          <div class="cue" data-t="r4.cue">Summary</div>
+          <div class="turn" data-turn>
+            <p class="said" aria-hidden="true"><span data-t="r4.said">Lumina writes it when the meeting ends.</span></p>
+            <p class="note" data-t="r4.note">The pricing page has a date and an owner. Two things stay open: the marketing cut, and who talks to legal.</p>
+          </div>
         </div>
       </article>
+      <div class="story-run" aria-hidden="true"><i style="--at:16"></i><i style="--at:46"></i><i style="--at:76"></i></div>
+    </div>
+  </div>
+  </section>
+
+  <section id="features" aria-labelledby="f-title">
+    <div class="wrap">
+      <header class="head">
+        <h2 id="f-title" data-t="f.t">You write a few words. Lumina writes the rest.</h2>
+        <p data-t="f.p">The page follows the Cornell method: your words on the left of the red margin, Lumina’s notes on the right, the summary at the foot.</p>
+      </header>
+      <img class="shot wide" src="assets/app-en.webp" data-src-es="assets/app-es.webp" width="2560" height="1600" loading="lazy" alt="Lumina with a finished meeting: short notes on the left, full notes on the right, live assistance beside them." data-t-alt="f.alt">
+      <img class="shot phone" src="assets/phone-en.webp" data-src-es="assets/phone-es.webp" width="780" height="1300" loading="lazy" alt="Lumina with a finished meeting: each short note with the full note under it." data-t-alt="f.altp">
+      <div class="moments">
+        <div class="moment m-during">
+          <h3 data-t="f.during">While people talk</h3>
+          <div><h4 data-t="f1.t">It hears both sides</h4><p data-t="f1.p">Your microphone is <b>You</b> and your computer’s audio is <b>Others</b>, so a Zoom, Meet or Teams call is captured whole. Words appear as they are spoken.</p></div>
+          <div><h4 data-t="f2.t">It completes your notes</h4><p data-t="f2.p">Type “budget?” and Lumina writes who proposed what, with the numbers. Each note sits on the line of your words. What you did not write down is added underneath.</p></div>
+        </div>
+        <div class="moment m-help">
+          <div><h4 data-t="f3.t">It answers when someone asks</h4><p data-t="f3.p">A real question about the meeting gets a short answer beside your notes, from your documents or, if they do not have it, from the web.</p></div>
+          <div class="answer"><q data-t="f3.q"><mark>Who owns the pricing page?</mark></q><p data-t="f3.a">Marta Gómez owns it, and it goes live on November 5.</p><small data-t="f3.s">Example. From pricing-plan.md</small></div>
+        </div>
+        <div class="moment m-after">
+          <h3 data-t="f.after">When it ends</h3>
+          <div><h4 data-t="f4.t">It sums it up</h4><p data-t="f4.p">An overview, the decisions, who does what, the open questions and a title. Export to Markdown, text, subtitles or JSON.</p></div>
+        </div>
+        <div class="moment m-always">
+          <h3 data-t="f.always">Any other day</h3>
+          <div class="pair">
+            <div><h4 data-t="f5.t">It knows your files</h4><p data-t="f5.p">Add PDF, Word, PowerPoint, Excel, Markdown, HTML or code, or whole folders. When a file changes, Lumina reads it again.</p></div>
+            <div><h4 data-t="f6.t">It answers with sources</h4><p data-t="f6.p">Ask what you decided about pricing. The answer covers every meeting and file, and cites the passages it used. Web search is off until you want it.</p></div>
+            <div><h4 data-t="f7.t">It works with your agents</h4><p data-t="f7.p">Claude, Cursor, Codex or any MCP client can search your meetings, read a transcript or save a note.</p></div>
+            <div><h4 data-t="f8.t">It reads aloud</h4><p data-t="f8.p">Hear your notes or an answer with a Kokoro voice, or with the one your system already has.</p></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="languages" aria-labelledby="l-title">
     <div class="wrap">
-      <article class="page">
-        <header class="page-head">
-          <h2 id="l-title">Say which language. Or let it detect it.</h2>
-          <p>Automatic detection can guess wrong on short or mixed audio, so the language is a setting, not a guess.</p>
-        </header>
-        <div class="cornell">
-          <div class="crow"><div class="c">Language spoken in meetings</div><div class="b">
-            <div class="select-demo" aria-hidden="true">
-              <div class="fake"><span>Spanish</span><span style="color:var(--rule)">▾</span></div>
-              <div class="langs">
-                <span class="lang auto">Automatic</span><span class="lang on">Spanish</span><span class="lang on">English</span><span class="lang">Portuguese</span><span class="lang">French</span><span class="lang">German</span><span class="lang">Italian</span><span class="lang">Dutch</span><span class="lang">Polish</span><span class="lang">Ukrainian</span><span class="lang">Russian</span><span class="lang">Swedish</span><span class="lang">Greek</span><span class="lang">Czech</span><span class="lang">Romanian</span><span class="lang">+ 84 with Whisper</span>
-              </div>
-            </div>
-          </div></div>
-          <div class="crow"><div class="c">Which model listens</div><div class="b"><p><b>Automatic</b> uses Parakeet when the language is automatic, Canary when you pick one of 25 European languages (it follows your choice instead of guessing) and Whisper for any of its 99 languages.</p></div></div>
-        </div>
-      </article>
+      <header class="head">
+        <h2 id="l-title" data-t="l.t">Tell it the language, or let it work it out</h2>
+        <p data-t="l.p">Detection can go wrong with short or mixed audio, so you can fix the language. Lumina picks the speech model that suits it.</p>
+      </header>
+      <div>
+      <div class="langs" data-langs>
+        <button type="button">Automatic</button><button type="button">Spanish</button><button type="button">English</button><button type="button">Portuguese</button><button type="button">French</button><button type="button">German</button><button type="button">Italian</button><button type="button">Dutch</button><button type="button">Polish</button><button type="button">Ukrainian</button><button type="button">Russian</button><button type="button">Swedish</button><button type="button">Greek</button><button type="button">Czech</button><button type="button">Romanian</button>
+      </div>
+      <p class="lang-out" aria-live="polite"><b data-lang-model>Parakeet, Canary, Whisper</b><span data-lang-why>Parakeet detects 25 European languages, Canary follows the one you choose, and Whisper covers 99.</span></p>
+      </div>
     </div>
   </section>
 
   <section id="privacy" aria-labelledby="p-title">
-    <div class="wrap">
-      <article class="page">
-        <header class="page-head">
-          <h2 id="p-title">What leaves your computer</h2>
-          <p>Lumina has no servers and no accounts. The local server answers only to this computer.</p>
-        </header>
-        <div class="privacy-grid">
-          <div><h3 class="never">Never</h3><p>Audio, transcripts, notes, summaries, embeddings, chats, your files. No telemetry.</p></div>
-          <div><h3>Once</h3><p>Model downloads from Hugging Face and GitHub, with the size and license shown first.</p></div>
-          <div><h3>When you turn it on</h3><p>Web search sends your question to DuckDuckGo or your own SearXNG. Off by default.</p></div>
-          <div><h3>When you point it there</h3><p>If you connect a model server that is not on this computer, prompts go to it. Ollama, LM Studio and llama.cpp run locally.</p></div>
-        </div>
-      </article>
+    <div class="wrap leaves">
+      <div class="never">
+        <h2 id="p-title" data-t="p.t">What leaves your computer</h2>
+        <b data-t="p.never">Never</b>
+        <p data-t="p.neverp">Audio, transcripts, notes, summaries, chats and files. There are no accounts, no servers of ours and no telemetry.</p>
+      </div>
+      <div class="some">
+        <div><h3 data-t="p1.t">Once</h3><p data-t="p1.p">Models come down from Hugging Face and GitHub. You see the size and the license first.</p></div>
+        <div><h3 data-t="p2.t">If you turn it on</h3><p data-t="p2.p">Web search sends your question to DuckDuckGo or to your own SearXNG. In Ask Lumina it is off by default. Live assistance uses it when your files have no answer, and you can switch that off.</p></div>
+        <div><h3 data-t="p3.t">If you point it there</h3><p data-t="p3.p">Connect a model server on another machine and the prompts go to it. Ollama, LM Studio and llama.cpp run on yours.</p></div>
+      </div>
     </div>
   </section>
 
   <section id="models" aria-labelledby="m-title">
     <div class="wrap">
-      <article class="page">
-        <header class="page-head">
-          <h2 id="m-title">Small open models, picked to run on an ordinary laptop</h2>
-          <p>Choose Gemma 4 inside Lumina, or the Ollama, LM Studio and llama.cpp models you already have.</p>
-        </header>
-        <div class="scroll-x">
-          <table class="ledger">
-            <thead><tr><th scope="col">Job</th><th scope="col">Model</th><th scope="col">Size</th><th scope="col">License</th></tr></thead>
-            <tbody>
-              <tr><td>Transcription</td><td><b>Parakeet TDT 0.6B v3</b><small>25 European languages, detects the language, fast on any CPU</small></td><td class="n">670 MB</td><td class="n">CC-BY-4.0</td></tr>
-              <tr><td>Fixed language</td><td><b>Canary 1B v2</b><small>Same 25 languages, follows the language you choose</small></td><td class="n">1.0 GB</td><td class="n">CC-BY-4.0</td></tr>
-              <tr><td>Any language</td><td><b>Whisper</b> tiny → large-v3-turbo<small>99 languages; tiny for very small machines</small></td><td class="n">75 MB – 1.6 GB</td><td class="n">MIT</td></tr>
-              <tr><td>Search</td><td><b>EmbeddingGemma 2</b><small>100+ languages, 768 dimensions</small></td><td class="n">350 MB</td><td class="n">Apache-2.0</td></tr>
-              <tr><td>Notes and answers</td><td><b>Gemma 4</b> E2B · E4B · 12B<small>Pick by memory: 8, 12 or 16 GB. Or use Ollama, LM Studio or llama.cpp</small></td><td class="n">2.8 / 4.6 / 7.2 GB</td><td class="n">Apache-2.0</td></tr>
-              <tr><td>Read aloud</td><td><b>Kokoro 82M</b><small>Optional; 8 languages</small></td><td class="n">120 MB</td><td class="n">Apache-2.0</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+      <header class="head split">
+        <h2 id="m-title" data-t="m.t">Small open models for an ordinary laptop</h2>
+        <p data-t="m.p">Use Gemma 4 inside Lumina, or the Ollama, LM Studio and llama.cpp models you already have.</p>
+      </header>
+      <div class="page">
+        <table class="ledger models">
+          <thead><tr><th scope="col" data-t="mh1">Job</th><th scope="col" data-t="mh2">Model</th><th scope="col" data-t="mh3">Size</th><th scope="col" data-t="mh4">License</th></tr></thead>
+          <tbody>
+            <tr><td data-t="m1.j">Transcription</td><td><b>Parakeet TDT 0.6B v3</b><small data-t="m1.s">25 European languages, detects the language, fast on any CPU</small></td><td class="n">670 MB</td><td class="n">CC-BY-4.0</td></tr>
+            <tr><td data-t="m2.j">Fixed language</td><td><b>Canary 1B v2</b><small data-t="m2.s">The same 25 languages, follows the one you choose</small></td><td class="n">1.0 GB</td><td class="n">CC-BY-4.0</td></tr>
+            <tr><td data-t="m3.j">Any language</td><td><b>Whisper</b><small data-t="m3.s">99 languages, from tiny for small machines to large-v3-turbo</small></td><td class="n" data-t="m3.z">75 MB to 1.6 GB</td><td class="n">MIT</td></tr>
+            <tr><td data-t="m4.j">Search</td><td><b>EmbeddingGemma 2</b><small data-t="m4.s">More than 100 languages</small></td><td class="n">350 MB</td><td class="n">Apache-2.0</td></tr>
+            <tr><td data-t="m5.j">Notes and answers</td><td><b>Gemma 4 E2B, E4B, 12B</b><small data-t="m5.s">Choose by memory: 8, 12 or 16 GB</small></td><td class="n">2.8, 4.6, 7.2 GB</td><td class="n">Apache-2.0</td></tr>
+            <tr><td data-t="m6.j">Read aloud</td><td><b>Kokoro 82M</b><small data-t="m6.s">Optional, 8 languages</small></td><td class="n">120 MB</td><td class="n">Apache-2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section id="agents" aria-labelledby="a-title">
     <div class="wrap">
-      <article class="page">
-        <header class="page-head">
-          <h2 id="a-title">Give your agents a memory of your meetings</h2>
-          <p>Lumina is an MCP server: search_knowledge, list_sources, get_document, add_note, query_meetings, get_meeting, rewrite_summary, save_meeting_to_brain and save_meeting_to_openblocks. It also works with brain, OpenBlocks, OpenCue and AI WorkStudio on the same computer.</p>
-        </header>
-        <div class="cornell">
-          <div class="crow"><div class="c">Claude Code</div><div class="b"><div class="code-wrap"><pre class="code" id="mcp1">claude mcp add lumina -- lumina mcp</pre><button class="copy" data-copy="mcp1" type="button"><span>Copy</span></button></div></div></div>
-          <div class="crow"><div class="c">Claude Desktop, Cursor<small>stdio</small></div><div class="b"><div class="code-wrap"><pre class="code" id="mcp2">{ "mcpServers": { "lumina": { "command": "lumina", "args": ["mcp"] } } }</pre><button class="copy" data-copy="mcp2" type="button"><span>Copy</span></button></div></div></div>
-          <div class="crow"><div class="c">Any client with a URL<small>HTTP</small></div><div class="b"><p><code>http://127.0.0.1:47770/mcp</code> with the token from Settings → Agents. It answers only on this computer.</p></div></div>
+      <header class="head">
+        <h2 id="a-title" data-t="a.t">Your agents can remember your meetings</h2>
+        <p data-t="a.p">Lumina includes an MCP server. An agent can search your knowledge, read a meeting or a document, add a note and rewrite a summary.</p>
+      </header>
+      <div class="agents">
+        <div class="steps">
+          <div><h3>Claude Code</h3><div class="cmd"><code id="mcp1">claude mcp add lumina -- lumina mcp</code><button class="copy" data-copy="mcp1" type="button"><span data-t="copy">Copy</span></button></div></div>
+          <div><h3>Claude Desktop, Cursor</h3><div class="cmd"><code id="mcp2">{ "mcpServers": { "lumina": { "command": "lumina", "args": ["mcp"] } } }</code><button class="copy" data-copy="mcp2" type="button"><span data-t="copy">Copy</span></button></div></div>
+          <div><h3 data-t="a3.t">Any client with a URL</h3><p data-t="a3.p"><code>http://127.0.0.1:47770/mcp</code> with the token from Settings, Agents. It answers only on this computer.</p></div>
         </div>
-      </article>
+        <ul class="family" aria-label="Other apps of the family" data-t-label="fam">
+          <li><img src="assets/apps/brain.svg" alt="" width="44" height="44"><div><b>brain</b><span data-t="fb">Keeps your meetings in one memory for all your AIs.</span></div></li>
+          <li><img src="assets/apps/openblocks.svg" alt="" width="44" height="44"><div><b>OpenBlocks</b><span data-t="fo">Saves a meeting as a page of your notes, and Lumina searches those pages.</span></div></li>
+          <li><img src="assets/apps/opencue.svg" alt="" width="44" height="44"><div><b>OpenCue</b><span data-t="fc">Send a meeting to one of your agents and it takes the action items.</span></div></li>
+          <li><img src="assets/apps/workstudio.svg" alt="" width="44" height="44"><div><b>AI WorkStudio</b><span data-t="fw">Opens and connects all of them from one place.</span></div></li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <section id="compare" aria-labelledby="c-title">
     <div class="wrap">
-      <article class="page">
-        <header class="page-head">
-          <h2 id="c-title">An open alternative to Google AI Edge Foresight</h2>
-          <p>Same idea: notes and answers from on-device models. Built to run anywhere and to work with your tools.</p>
-        </header>
-        <div class="scroll-x">
-          <table class="ledger">
-            <thead><tr><th scope="col"></th><th scope="col">Lumina</th><th scope="col">Foresight</th></tr></thead>
-            <tbody>
-              <tr><td>Systems</td><td><b>macOS, Windows, Linux</b></td><td>macOS</td></tr>
-              <tr><td>Who writes the notes</td><td><b>Gemma 4, or your Ollama / LM Studio / llama.cpp model</b></td><td>Gemma 4</td></tr>
-              <tr><td>Agents</td><td><b>MCP server included</b></td><td>—</td></tr>
-              <tr><td>Source code</td><td><b>On GitHub</b></td><td>Closed</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+      <header class="head split">
+        <h2 id="c-title" data-t="c.t">An open alternative to Google AI Edge Foresight</h2>
+        <p data-t="c.p">The same idea, notes and answers from models on your device, on any system and with your own tools.</p>
+      </header>
+      <table class="ledger versus">
+        <thead><tr><th scope="col"><span class="sr" data-t="c.what">What</span></th><th scope="col">Lumina</th><th scope="col">Foresight</th></tr></thead>
+        <tbody>
+          <tr><td data-t="c1">Systems</td><td>macOS, Windows, Linux</td><td>macOS</td></tr>
+          <tr><td data-t="c2">Who writes the notes</td><td data-t="c2a">Gemma 4, or your model in Ollama, LM Studio or llama.cpp</td><td>Gemma 4</td></tr>
+          <tr><td data-t="c3">Agents</td><td data-t="c3a">MCP server included</td><td data-t="c3b">None</td></tr>
+          <tr><td data-t="c4">Source code</td><td data-t="c4a">On GitHub</td><td data-t="c4b">Closed</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <section id="faq" aria-labelledby="q-title">
-    <div class="wrap">
-      <article class="page">
-        <header class="page-head"><h2 id="q-title">Questions</h2></header>
-        <details class="faq"><summary>Does it need a GPU or a fast computer?</summary><div>No. Transcription and search run on the CPU of any recent laptop. Gemma 4 E2B needs about 8 GB of memory in total; on Apple Silicon it uses the GPU automatically. With less memory, connect a smaller model through Ollama or LM Studio.</div></details>
-        <details class="faq"><summary>How does it hear the other people in a call?</summary><div>It records your computer's audio as “Others”: a Core Audio process tap on macOS 14.2+ (you allow System Audio Recording once, during setup; ScreenCaptureKit on macOS 13), WASAPI loopback on Windows and the PulseAudio/PipeWire monitor on Linux. Your microphone is “You”.</div></details>
-        <details class="faq"><summary>Does it work offline?</summary><div>Yes, after the first download. Only web search (off by default) and model downloads use the internet.</div></details>
-        <details class="faq"><summary>Is it free? Can I use it at work?</summary><div>Yes, it is free to use, change and share, including at work. What the license does not allow is selling Lumina or a product or service whose value comes from it (Apache-2.0 with the Commons Clause).</div></details>
-        <details class="faq"><summary>Does it tell speakers apart?</summary><div>It separates you (microphone) from everyone else (computer audio). Telling apart several people in the same stream is planned.</div></details>
-      </article>
+    <div class="wrap asks">
+      <h2 id="q-title" class="big" data-t="q.t">Questions</h2>
+      <div>
+        <details class="faq"><summary data-t="q1">Does it need a GPU or a fast computer?</summary><div data-t="q1a">No. Transcription and search run on the CPU of any recent laptop. Gemma 4 E2B needs about 8 GB of memory in total, and on Apple Silicon it uses the GPU by itself. With less memory, connect a smaller model through Ollama or LM Studio.</div></details>
+        <details class="faq"><summary data-t="q2">How does it hear the other people in a call?</summary><div data-t="q2a">It records your computer’s audio as Others: a Core Audio process tap on macOS 14.2 and later (you allow System Audio Recording once, during setup; ScreenCaptureKit on macOS 13), WASAPI loopback on Windows, and the PulseAudio or PipeWire monitor on Linux. Your microphone is You.</div></details>
+        <details class="faq"><summary data-t="q3">Does it work offline?</summary><div data-t="q3a">Yes, after the first download. Only web search, model downloads and the check for new versions use the internet.</div></details>
+        <details class="faq"><summary data-t="q4">Is it free? Can I use it at work?</summary><div data-t="q4a">Yes. It is free to use, change and share, also at work. What the license does not allow is selling Lumina, or a product or service whose value comes from it (Apache-2.0 with the Commons Clause).</div></details>
+        <details class="faq"><summary data-t="q5">Does it tell speakers apart?</summary><div data-t="q5a">It separates you (microphone) from everyone else (computer audio). Telling apart several people in the same audio is planned.</div></details>
+      </div>
     </div>
   </section>
 
-  <section class="close" aria-labelledby="close-title">
+  <section class="close yellow" id="install" aria-labelledby="close-title">
     <div class="wrap">
-      <div class="page">
-        <div>
-          <h2 id="close-title">Your next meeting can take its own notes.</h2>
-          <p>Install it, type <code>lumina</code>, pick your language. That is the whole setup.</p>
-        </div>
-        <div class="b" data-install style="display:grid;gap:12px">
-          <div class="tabs" role="tablist" aria-label="Operating system">
-            <button role="tab" data-os="unix" aria-selected="true">macOS · Linux</button>
+      <h2 id="close-title" data-t="z.t">Let your next meeting take its own notes</h2>
+      <div class="install" data-install>
+          <div class="cmd"><code data-cmd>curl -fsSL https://lautaro005.github.io/lumina/install.sh | sh</code><button class="copy" type="button"><span data-t="copy">Copy</span></button></div>
+          <div class="tabs" role="tablist" aria-label="Operating system" data-t-label="os">
+            <button role="tab" data-os="unix" aria-selected="true">macOS, Linux</button>
             <button role="tab" data-os="win" aria-selected="false">Windows</button>
           </div>
-          <div class="cmd"><code data-cmd></code><button class="copy" type="button"><span>Copy</span></button></div>
-          <p class="after" data-after></p>
-          <p class="after">Or download an installer from <a href="https://github.com/Lautaro005/lumina/releases/latest">GitHub Releases</a>.</p>
+          <p class="after" data-after>Paste it in <b>Terminal</b>. Then type <code>lumina</code> to open it, or <code>lumina app</code> for the desktop app.</p>
+          <p class="after"><span class="chip">Version 0.2.4</span>. <span data-t="z.rel">Free, for macOS, Windows and Linux. You can also <a href="https://github.com/Lautaro005/lumina/releases/latest">download an installer</a>.</span></p>
         </div>
-      </div>
     </div>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <span>Lumina 0.2.4 · Free to use, not to sell · Made by Lautaro Silva Sikora</span>
-    <nav aria-label="Footer">
+    <span data-t="ft">Free to use, not to sell. Made by Lautaro Silva Sikora.</span>
+    <nav aria-label="Footer" data-t-label="foot">
       <a href="docs/">Docs</a>
-      <a href="changelog/">Changelog</a>
-      <a href="privacy/">Privacy</a>
-      <a href="security/">Security</a>
+      <a href="changelog/" data-t="ft1">Changelog</a>
+      <a href="privacy/" data-t="n.privacy">Privacy</a>
+      <a href="security/" data-t="ft2">Security</a>
       <a href="llms.txt">llms.txt</a>
       <a href="https://github.com/Lautaro005/lumina">GitHub</a>
-      <button class="theme-toggle" type="button" data-theme-toggle>Light / dark</button>
+      <button type="button" data-lang-toggle lang="es" aria-label="ES, ver en español">ES</button>
+      <button type="button" data-theme-toggle data-t="ft3">Light or dark</button>
     </nav>
   </div>
 </footer>
+<script src="assets/es.js?v=0.2.4" defer></script>
 <script src="assets/site.js?v=0.2.4" defer></script>
 </body>
 </html>

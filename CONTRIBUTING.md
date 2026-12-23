@@ -10,8 +10,8 @@ Thanks for helping. A few things keep the project easy to work on:
   in `apps/desktop/src-tauri`.
 - **User-visible changes:** add a line to `CHANGELOG.md` and update the README and the website (`site/`) when the
   behaviour they describe changes. UI text lives in `web/src/i18n.ts` in English and Spanish; add both.
-- **Design:** the visual system is described in `DESIGN.md` (Cornell page: one blue rule colour, margin red only for the
-  cue/body line and recording, highlighter yellow only for detected questions).
+- **Design:** the visual system is described in `DESIGN.md` (a Cornell page: sans for the app and your words, serif for
+  what Lumina wrote, red only for the margin and recording, yellow only for the highlighter).
 - **Privacy:** nothing may leave the computer without a visible user action. New network calls need a line in
   `SECURITY.md` and the privacy page.
 - **Security problems:** never in a public issue; see [SECURITY.md](SECURITY.md).

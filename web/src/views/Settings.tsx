@@ -3,6 +3,7 @@ import { CheckCircle2, Download, Info, Loader2, Play, RefreshCw, Square, Trash2 
 import { api, type AppId, type Integrations, type Job, type Model, type UpdateInfo } from "../api";
 import { AppLogo, ConfirmDialog, CopyButton, ModelRow, PermissionsPanel, Switch, UpdateDialog, useModels, useSetting } from "../components";
 import { langName, useT, type Key } from "../i18n";
+import { modelNote } from "../modelNotes";
 import { useStore } from "../store";
 
 const EU25 = ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "ru", "sk", "sl", "es", "sv", "uk"];
@@ -617,7 +618,7 @@ export default function Settings({ section }: { section?: string }) {
                       return <option key={g} value={g}>{m ? `${m.label} · ${(m.size / 1e9).toFixed(1)} GB${status.models[g] ? " ✓" : ""}` : g}</option>;
                     })}
                   </select>
-                  <p className="hint">{byId(gemma)?.note}</p>
+                  <p className="hint">{modelNote(byId(gemma)?.note || "", t.lang)}</p>
                 </div>
                 <div className="models">{row(byId(gemma))}{row(byId("llama-server"))}</div>
               </>

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { api, fmtBytes } from "../api";
 import { Logo, ModelRow, PermissionsPanel, useModels, useSetting } from "../components";
 import { useT } from "../i18n";
+import { modelNote } from "../modelNotes";
 import { useStore } from "../store";
 import { LanguageSelect, sttFor } from "./Settings";
 
@@ -122,7 +123,7 @@ export default function Onboarding() {
                 <label htmlFor="stt">{t("settings.sttLanguage")}</label>
                 <LanguageSelect id="stt" />
               </div>
-              <p className="hint">{t("settings.willUse")} <b>{models.find((m) => m.id === stt)?.label}</b>. {models.find((m) => m.id === stt)?.note}</p>
+              <p className="hint">{t("settings.willUse")} <b>{models.find((m) => m.id === stt)?.label}</b>. {modelNote(models.find((m) => m.id === stt)?.note || "", t.lang)}</p>
             </div>
           )}
           {step === 2 && (
@@ -135,7 +136,7 @@ export default function Onboarding() {
                     onChange={(e) => setGemma(e.target.value)} aria-label={t("settings.gemmaSize")}>
                     {["gemma-4-e2b", "gemma-4-e4b", "gemma-4-12b"].map((g) => {
                       const m = models.find((x) => x.id === g);
-                      return <option key={g} value={g}>{m ? `${m.label} · ${fmtBytes(m.size)} · ${m.note}` : g}</option>;
+                      return <option key={g} value={g}>{m ? `${m.label} · ${fmtBytes(m.size)} · ${modelNote(m.note, t.lang)}` : g}</option>;
                     })}
                   </select>)}
                 {choice("ollama", "Ollama", "ollama.com · 127.0.0.1:11434")}

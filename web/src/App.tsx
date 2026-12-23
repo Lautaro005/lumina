@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { BookOpen, FolderOpen, MessageSquareText, Plus, Settings as Cog, ShieldCheck } from "lucide-react";
 import { api, connectLive, fmtClock } from "./api";
 import { AppSwitcher, IndexStatus, Logo, Toasts, UpdateOverlay, UpdateRail } from "./components";
@@ -103,6 +103,29 @@ function NewMeeting() {
   return null;
 }
 
+/** Every page opens at its top; the lists (meetings, sources) come back to where you left them. */
+function Main({ page, children }: { page: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const places = useRef<Record<string, number>>({});
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const list = page === "meetings" || page === "sources";
+    const target = list ? places.current[page] || 0 : 0;
+    el.scrollTop = target;
+    // the rows arrive a moment later: try again as the page grows, for a second at most
+    let left = 20;
+    const timer = target ? setInterval(() => {
+      if (el.scrollTop < target && left-- > 0) el.scrollTop = target;
+      else clearInterval(timer);
+    }, 50) : undefined;
+    const keep = () => { if (list && (!timer || el.scrollTop >= target || left <= 0)) places.current[page] = el.scrollTop; };
+    el.addEventListener("scroll", keep, { passive: true });
+    return () => { clearInterval(timer); el.removeEventListener("scroll", keep); };
+  }, [page]);
+  return <main className="main" id="main" ref={ref}>{children}</main>;
+}
+
 export default function App() {
   const status = useStore((s) => s.status);
   const route = useStore((s) => s.route);
@@ -155,7 +178,7 @@ export default function App() {
   return (
     <div className="app">
       <Rail />
-      <main className="main" id="main">{view}</main>
+      <Main page={id || section === "new" ? route : section || "meetings"}>{view}</Main>
       <Toasts />
       <UpdateOverlay />
     </div>

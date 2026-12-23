@@ -379,13 +379,12 @@ export default function Chat({ chatId }: { chatId?: string }) {
         <button className="btn chat-new" onClick={() => { setHistory(false); go("/chat"); }}><Plus size={16} /> {t("chat.new")}</button>
         {chats.length === 0 && <p className="hint" style={{ padding: "8px 10px" }}>{t("chat.noChats")}</p>}
         {chats.map((c) => (
-          <div key={c.id} className="chat-item" role="button" tabIndex={0} aria-current={c.id === chatId}
-            onClick={() => { if (renaming !== c.id) { setHistory(false); go(`/chat/${c.id}`); } }}
-            onKeyDown={(e) => e.key === "Enter" && renaming !== c.id && go(`/chat/${c.id}`)}
+          <div key={c.id} className="chat-item"
             onContextMenu={(e) => { e.preventDefault(); setMenu({ id: c.id, x: e.clientX, y: e.clientY }); }}>
             {renaming === c.id
               ? <RenameInput value={c.title} label={t("common.rename")} onSave={(v) => rename(c.id, v)} onCancel={() => setRenaming("")} />
-              : <><span>{c.title || t("chat.new")}</span><RowMenuButton name={c.title || t("chat.new")} onOpen={(at) => setMenu({ id: c.id, ...at })} /></>}
+              : <><button className="chat-open" aria-current={c.id === chatId ? "page" : undefined}
+                onClick={() => { setHistory(false); go(`/chat/${c.id}`); }}>{c.title || t("chat.new")}</button><RowMenuButton name={c.title || t("chat.new")} onOpen={(at) => setMenu({ id: c.id, ...at })} /></>}
           </div>
         ))}
       </nav>
@@ -412,6 +411,7 @@ export default function Chat({ chatId }: { chatId?: string }) {
           </div>
         ) : (
           <>
+            <h1 className="sr">{chats.find((c) => c.id === chatId)?.title || t("nav.chat")}</h1>
             <div className="convo-scroll" ref={scroller}>
               <div className="convo-inner">
                 {messages.map((m, idx) => m.role === "user" ? (

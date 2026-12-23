@@ -260,6 +260,7 @@ export default function MeetingView({ id }: { id: string }) {
       <div className={`meeting ${showGutter ? "" : "no-gutter"}`}>
         <article className="sheet" aria-label={m.title || t("common.untitled")}>
           <header className="sheet-head">
+            <h1 className="sr">{m.title || t("common.untitled")}</h1>
             <div className="sheet-title-row">
               <input className="title-input" value={title} placeholder={t("meeting.titlePlaceholder")}
                 aria-label={t("meeting.titlePlaceholder")}

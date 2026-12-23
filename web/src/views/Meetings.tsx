@@ -108,7 +108,7 @@ export default function Meetings() {
               <th>{t("list.date")}</th>
               <th>{t("list.meeting")}</th>
               <th className="num">{t("list.length")}</th>
-              <th />
+              <th><span className="sr">{t("common.options")}</span></th>
             </tr>
           </thead>
           <tbody>

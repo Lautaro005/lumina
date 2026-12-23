@@ -13,7 +13,7 @@ uv run python scripts/demo.py --lang es     # la app: http://127.0.0.1:8799
 python3 -m http.server 8790 -d site         # la landing, en otra terminal: http://127.0.0.1:8790
 ```
 
-- La app abre con reuniones, fuentes y un chat de ejemplo en `~/.lumina-demo`. No lee ni escribe `~/.lumina`.
+- La app abre con reuniones, fuentes y un chat de ejemplo en `~/.lumina-demo-es` (`~/.lumina-demo` sin `--lang es`). No lee ni escribe `~/.lumina`.
 - `--reset` vuelve a los datos de ejemplo y `--setup` muestra el primer uso.
 - La carpeta de ejemplo no trae modelos: grabar, buscar y chatear funcionan después de descargarlos en Ajustes.
 - «Guardar en brain» y «Guardar en OpenBlocks» usan las apps reales.
@@ -47,7 +47,7 @@ python3 -m http.server 8790 -d site         # la landing, en otra terminal: http
 5. **La barra de transcripción tapa el final de las notas** y en el celular corta casi todo el texto.
 6. **El CSS creció por versiones** (bloques 0.1.5 a 0.2.3 que se pisan). Conviene rehacerlo con tokens y un bloque por componente.
 7. **Contraste y tamaños:** el celeste de los interruptores no llega a 3:1 sobre blanco, y varios botones miden 26 a 30 px.
-8. `CONTRIBUTING.md` nombra un `DESIGN.md` que no existe: lo crea este rediseño.
+8. `CONTRIBUTING.md` nombraba un `DESIGN.md` que no existía: ahora está en la raíz.
 
 ## Hecho sin esperar la dirección visual
 
@@ -58,8 +58,47 @@ python3 -m http.server 8790 -d site         # la landing, en otra terminal: http
 - La demo de la landing arranca completa en lugar de vacía.
 - `scripts/demo.py`, para probar la app con datos de ejemplo.
 
+## Las cinco etapas
+
+Las cinco herramientas se usaron instaladas, fuera del repo. La dirección común de la familia la aprobó Lautaro el
+2026-12-23. El sistema visual completo está en `DESIGN.md`.
+
+**1. Taste, dirección de arte**
+- *Decidió:* Lumina es un cuaderno Cornell. A la izquierda del margen rojo, lo que anotaste; a la derecha, lo que escribió
+  Lumina, con la frase clave resaltada en amarillo.
+- *Cambió:* tipografías (Archivo para la app y tus palabras, Source Serif 4 para lo que escribe Lumina), paleta, logo con
+  el color nuevo y la misma forma, landing entera, íconos y banner.
+- *No tocar:* el amarillo es siempre relleno de resaltador; el rojo es el margen y la grabación.
+- *Dejó:* la vista de filas Cornell como vista por defecto.
+
+**2. Impeccable, diseño de producto**
+- *Decidió:* un solo sistema de tokens para app y landing, y una sección de Ajustes por vez.
+- *Cambió:* CSS de la app rehecho; barra inferior e historial de chats en el celular; estados vacíos, de error y de carga;
+  notas del catálogo de modelos en español; contraste y áreas táctiles de 44 px.
+- *No tocar:* los nombres para lectores de pantalla y el orden del foco.
+- *Dejó:* sin animar todo lo que se repite muchas veces por día.
+
+**3. Emil Kowalski, interacción**
+- *Decidió:* mover solo lo que responde, orienta o muestra un cambio de estado.
+- *Cambió:* menús que salen de su botón, avisos y paneles que se interrumpen, y el resaltador que se pinta cuando llega una
+  nota nueva.
+- *No tocar:* 120 a 260 ms, solo `transform` y `opacity`, y la versión con movimiento reducido.
+
+**4. Scroll Craft, recorrido**
+- *Decidió:* nivel completo en la landing, con un solo momento: la hoja de la portada se completa al bajar. En la app, nivel
+  funcional.
+- *Cambió:* las páginas abren arriba y las listas de reuniones y fuentes vuelven a donde estaban.
+- *No tocar:* sin JavaScript o con movimiento reducido la hoja aparece completa.
+
+**5. Playwright, control de calidad**
+- App y landing en escritorio, tablet y celular, claro y oscuro, español e inglés. Capturas miradas una por una.
+- Recorridos con teclado y con el dedo: menús, diálogos, renombrar, borrar, vistas, Ajustes, idioma e instalación. Sin
+  errores de consola. Sitio sin scroll horizontal de 320 a 1280 px.
+- axe: sin problemas de contraste; lo que encontró se corrigió.
+- `pytest` (164), `ruff`, `check_version.py`, `tsc` y build en verde.
+
 ## Pendiente
 
-- Dirección visual común de la familia (se aprueba en WorkStudio).
-- Herramientas listas, instaladas fuera del repo con el sí de Lautaro: Taste, Impeccable, Emil Kowalski, Scroll Craft y Playwright.
-- Etapas 1 a 5.
+- Probar en Mac y Windows, en un celular real, con modelos reales y la app de escritorio compilada.
+- Docs, changelog, privacidad y seguridad siguen solo en inglés, como en `main`.
+- Versión y entrada en `CHANGELOG.md`: cuando se dé el OK para integrar.

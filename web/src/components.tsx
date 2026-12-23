@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { Check, Copy, Download, ExternalLink, Info, LayoutGrid, Loader2, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
 import { api, fmtBytes, type AppId, type Integrations, type Job, type Model, type Permissions, type PermState } from "./api";
 import { useT } from "./i18n";
+import { modelNote } from "./modelNotes";
 import { useStore } from "./store";
 
 /** The logo of one app of the family (brain, OpenCue, OpenBlocks, AI WorkStudio), served from /apps/<id>.svg. */
@@ -472,7 +473,7 @@ export function ModelRow({ model, job, compact = false }: { model: Model; job?: 
         {running
           ? job!.done ? t("model.downloading", { done: fmtBytes(job!.done), total: fmtBytes(job!.total) }) : t("model.queued")
           : job?.state === "error" ? job.error
-          : [model.note, model.ram_gb ? t("model.ram", { gb: model.ram_gb }) : "", model.license].filter(Boolean).join(" · ")}
+          : [modelNote(model.note, t.lang), model.ram_gb ? t("model.ram", { gb: model.ram_gb }) : "", model.license].filter(Boolean).join(" · ")}
       </div>
       {running && <div className="progress"><i style={{ transform: `scaleX(${pct / 100})` }} /></div>}
     </div>
