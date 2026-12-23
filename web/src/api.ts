@@ -41,6 +41,16 @@ export type Progress = {
   current: { id: string; title: string; phase: "reading" | "embedding"; done: number; total: number } | null;
 };
 
+export type RemoteMode = "tailscale" | "ngrok" | "quick" | "named";
+/** MCP by URL (lumina/remote.py). Tokens of the tunnels never arrive here, only whether there is one. */
+export type Remote = {
+  enabled: boolean; read_only: boolean; keep_awake: boolean; mode: RemoteMode; hostname: string; ngrok_domain: string;
+  has_tunnel_token: boolean; has_ngrok_token: boolean; port: number; url: string; action_url: string; fatal: string;
+  displaced_by: string; missing: string; error: string; installing: boolean; listening: boolean; running: boolean;
+  tools: Record<"tailscale" | "ngrok" | "quick", boolean>; workstudio: boolean; logs: string[];
+};
+export type RemoteTest = { ok: boolean; code: string; tools: number; detail: string };
+
 export type Running = { llm: boolean; llm_model: string; stt: boolean; stt_model: string; embeddings: boolean };
 
 export type Model = {
@@ -213,6 +223,11 @@ export const api = {
   renameChat: (id: string, title: string) => req<ChatT>("PATCH", `/api/chats/${id}`, { title }),
   retranscribe: (id: string) => req("POST", `/api/meetings/${id}/retranscribe`),
   agents: () => req<{ stdio: { command: string; args: string[] }; http: { url: string; token: string }; data: string }>("GET", "/api/agents"),
+  remote: () => req<Remote>("GET", "/api/remote"),
+  remoteSet: (body: Record<string, unknown>) => req<Remote>("POST", "/api/remote", body),
+  remoteToken: () => req<Remote>("POST", "/api/remote/token"),
+  remoteTest: () => req<RemoteTest>("POST", "/api/remote/test"),
+  remoteInstall: () => req<Remote>("POST", "/api/remote/install"),
   voices: () => req<Record<string, string[]>>("GET", "/api/tts/voices"),
 };
 

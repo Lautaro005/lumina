@@ -33,6 +33,7 @@ from .enhance import SUMMARY_PRESETS
 from .hub import hub
 from .kb import kb
 from .mcp_server import server as mcp
+from .remote import RemoteError, remote, selftest
 from .session import (
     begin_transcription,
     finish_meeting,
@@ -110,9 +111,11 @@ def create_app(port: int) -> FastAPI:
         memory.start()
         updater.start_background()
         _watch_parent()
+        remote.start_if_enabled()
         threading.Thread(target=kb.counts_warm, daemon=True).start()
         async with mcp.session_manager.run():
             yield
+        await asyncio.to_thread(remote.shutdown)
         if sessions.current:
             sessions.current.stop()
         llm.shutdown()
@@ -915,6 +918,33 @@ def create_app(port: int) -> FastAPI:
             "python": sys.executable,
             "data": str(DATA),
         }
+
+    # MCP by URL (remote.py): off until the user turns it on here
+    @app.get("/api/remote")
+    def remote_state() -> dict[str, Any]:
+        return remote.public()
+
+    @app.post("/api/remote")
+    def remote_set(body: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return remote.configure(body)
+        except RemoteError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.post("/api/remote/token")
+    def remote_token() -> dict[str, Any]:
+        return remote.regenerate()
+
+    @app.post("/api/remote/test")
+    def remote_test() -> dict[str, Any]:
+        url = remote.public()["url"]
+        if not url:
+            raise HTTPException(409, "the URL is not ready")
+        return selftest(url)
+
+    @app.post("/api/remote/install")
+    def remote_install() -> dict[str, Any]:
+        return remote.install()
 
     # --- websocket -----------------------------------------------------------------------------------
     @app.websocket("/api/live")

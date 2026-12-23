@@ -4,7 +4,7 @@ import {
   RotateCw, ScrollText, Search, Send, Sparkles, Square, Trash2, Volume2, Wand2, X,
 } from "lucide-react";
 import { api, fmtClock, type Block, type Integrations, type Meeting as M, type Segment, type SummaryPreset } from "../api";
-import { AppLogo, CopyButton, Markdown, Meter, Popover, guessLang, speak, stopSpeaking, useSetting } from "../components";
+import { AppLogo, CopyButton, Markdown, Meter, Popover, guessLang, speak, stopSpeaking, trapTab, useSetting } from "../components";
 import { langName, useT } from "../i18n";
 import { useStore } from "../store";
 
@@ -146,8 +146,7 @@ export default function MeetingView({ id }: { id: string }) {
   const m = meeting && meeting.id === id ? meeting : null;
   const isMine = live.meetingId === id;
   const openPermissions = () => {
-    go("/settings");
-    setTimeout(() => document.getElementById("permissions")?.scrollIntoView({ behavior: "smooth" }), 200);
+    go("/settings/permissions");
   };
   const recording = isMine && live.state === "recording";
   const paused = isMine && live.state === "paused";
@@ -252,7 +251,7 @@ export default function MeetingView({ id }: { id: string }) {
   const assists = m?.assists || [];
   // the assistance column stays (with its on/off switch) on meetings you record; imported ones have no live part
   const showGutter = !imported || assists.length > 0;
-  const view = (["columns", "rows", "tabs"] as const).find((v) => v === status.settings.notes_view) || "columns";
+  const view = (["columns", "rows", "tabs"] as const).find((v) => v === status.settings.notes_view) || "rows";
 
   if (!m) return <div className="empty"><Loader2 className="spin" /></div>;
 
@@ -261,6 +260,7 @@ export default function MeetingView({ id }: { id: string }) {
       <div className={`meeting ${showGutter ? "" : "no-gutter"}`}>
         <article className="sheet" aria-label={m.title || t("common.untitled")}>
           <header className="sheet-head">
+            <h1 className="sr">{m.title || t("common.untitled")}</h1>
             <div className="sheet-title-row">
               <input className="title-input" value={title} placeholder={t("meeting.titlePlaceholder")}
                 aria-label={t("meeting.titlePlaceholder")}
@@ -281,11 +281,11 @@ export default function MeetingView({ id }: { id: string }) {
                   </button>
                 ) : (
                   <button className="btn record" onClick={start} disabled={busy || !sttReady || otherLive}>
-                    {busy ? <Loader2 size={16} className="spin" /> : <span className="dot" style={{ background: "#fff" }} />}
+                    {busy ? <Loader2 size={16} className="spin" /> : <span className="dot" />}
                     {m.status === "done" ? t("meeting.resume") : t("meeting.start")}
                   </button>
                 )}
-                <div style={{ position: "relative" }}>
+                <div className="pop">
                   <button className="btn icon" aria-label={t("meeting.export")} aria-haspopup="menu" onClick={() => setMenu(menu === "export" ? "" : "export")}>
                     <Download size={17} />
                   </button>
@@ -297,8 +297,8 @@ export default function MeetingView({ id }: { id: string }) {
                     ))}
                   </Popover>
                 </div>
-                <div style={{ position: "relative" }}>
-                  <button className="btn icon" aria-label="More" aria-haspopup="menu" onClick={() => setMenu(menu === "more" ? "" : "more")}>
+                <div className="pop">
+                  <button className="btn icon" aria-label={t("common.moreFor", { name: m.title || t("common.untitled") })} aria-haspopup="menu" onClick={() => setMenu(menu === "more" ? "" : "more")}>
                     <MoreHorizontal size={18} />
                   </button>
                   <Popover open={menu === "more"} onClose={() => { setMenu(""); setConfirmDel(false); }}>
@@ -323,15 +323,15 @@ export default function MeetingView({ id }: { id: string }) {
                     )}
                     <hr />
                     {confirmDel ? (
-                      <div style={{ padding: "6px 10px", display: "grid", gap: 8, maxWidth: 280 }}>
-                        <span style={{ fontSize: 13.5 }}>{t("meeting.deleteConfirm")}</span>
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <button className="btn sm danger" style={{ height: 30 }} onClick={del}><Trash2 size={14} /> {t("common.delete")}</button>
-                          <button className="btn sm ghost" style={{ height: 30 }} onClick={() => setConfirmDel(false)}>{t("common.cancel")}</button>
+                      <div className="menu-ask">
+                        <span>{t("meeting.deleteConfirm")}</span>
+                        <div>
+                          <button className="btn sm danger-solid" onClick={del}><Trash2 size={14} /> {t("common.delete")}</button>
+                          <button className="btn sm" onClick={() => setConfirmDel(false)}>{t("common.cancel")}</button>
                         </div>
                       </div>
                     ) : (
-                      <button role="menuitem" onClick={() => setConfirmDel(true)} style={{ color: "var(--margin-ink)" }}><Trash2 size={16} /> {t("meeting.delete")}</button>
+                      <button role="menuitem" className="is-danger" onClick={() => setConfirmDel(true)}><Trash2 size={16} /> {t("meeting.delete")}</button>
                     )}
                   </Popover>
                 </div>
@@ -362,15 +362,15 @@ export default function MeetingView({ id }: { id: string }) {
             {(live.micDenied || (isMine && live.sysDenied)) && (
               <div className="callout warn">
                 <FileAudio size={18} />
-                <span style={{ flex: 1 }}>{live.micDenied ? t("meeting.micDenied") : t("meeting.sysDenied")}</span>
+                <span>{live.micDenied ? t("meeting.micDenied") : t("meeting.sysDenied")}</span>
                 <button className="btn sm" onClick={openPermissions}>{t("meeting.openPermission")}</button>
               </div>
             )}
             {!status.llm_ready && (
               <div className="callout warn">
                 <Sparkles size={18} />
-                <span style={{ flex: 1 }}>{t("meeting.noModel", { why: "" }).replace(/: $/, ".")}</span>
-                <button className="btn sm" onClick={() => go("/settings")}>{t("meeting.setup")}</button>
+                <span>{t("meeting.noModel", { why: "" }).replace(/: $/, ".")}</span>
+                <button className="btn sm" onClick={() => go("/settings/generation")}>{t("meeting.setup")}</button>
               </div>
             )}
             {status.llm_ready && status.llm.effective && status.llm.effective !== status.settings.llm_provider && (
@@ -382,8 +382,8 @@ export default function MeetingView({ id }: { id: string }) {
             {!sttReady && (
               <div className="callout warn">
                 <FileAudio size={18} />
-                <span style={{ flex: 1 }}>{t("meeting.notReady")}</span>
-                <button className="btn sm" onClick={() => go("/settings")}>{t("meeting.setup")}</button>
+                <span>{t("meeting.notReady")}</span>
+                <button className="btn sm" onClick={() => go("/settings/transcription")}>{t("meeting.setup")}</button>
               </div>
             )}
           </header>
@@ -393,11 +393,13 @@ export default function MeetingView({ id }: { id: string }) {
               summary={<Summary m={m} canWrite={m.status === "done" && segments.length > 0 && !processing} onWrite={summarize} />} />
           ) : view === "rows" ? (
             <div className={`cornell ${recording ? "live" : paused ? "paused" : ""}`}>
-              {(recording || paused) && (
-                <span className="margin-clock" aria-live="off"><i className="dot" />{recording ? t("meeting.listening") : t("meeting.paused")} {fmtClock(elapsed)}</span>
-              )}
               <div className="col-heads">
-                <div>{t("meeting.cues")}</div>
+                <div>
+                  {t("meeting.cues")}
+                  {(recording || paused) && (
+                    <span className="margin-clock" aria-live="off"><i className={`dot ${recording ? "live" : ""}`} />{recording ? t("meeting.listening") : t("meeting.paused")} {fmtClock(elapsed)}</span>
+                  )}
+                </div>
                 <div>
                   {t("meeting.notes")}
                   {blocks.length > 0 && (
@@ -487,7 +489,7 @@ function NotesPanels({ view, tab, setTab, raw, onRaw, blocks, recording, paused,
           <header>
             <h2>{t("meeting.shorthand")}</h2>
             {(recording || paused) && (
-              <span className={`chip ${recording ? "ok" : "warn"}`}><i className="dot" />{recording ? t("meeting.live") : t("meeting.paused")} {fmtClock(elapsed)}</span>
+              <span className={`chip ${recording ? "ok" : "warn"}`}><i className={`dot ${recording ? "live" : ""}`} />{recording ? t("meeting.live") : t("meeting.paused")} {fmtClock(elapsed)}</span>
             )}
             <CopyButton text={raw} />
           </header>
@@ -498,7 +500,7 @@ function NotesPanels({ view, tab, setTab, raw, onRaw, blocks, recording, paused,
       {showEnhanced && (
         <section className="panel enhanced-panel" aria-label={t("meeting.liveEnhanced")}>
           <header>
-            <h2><Sparkles size={14} /> {t("meeting.liveEnhanced")}</h2>
+            <h2>{t("meeting.liveEnhanced")}</h2>
             {blocks.length > 0 && (
               <button className="btn sm ghost" onClick={onRead} aria-pressed={speaking}>
                 <Volume2 size={15} /> {speaking ? t("common.stop") : t("common.readAloud")}
@@ -657,7 +659,7 @@ function SendToAgent({ meetingId, agents, onClose }: { meetingId: string; agents
   };
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="send-agent">
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="send-agent" onKeyDown={(e) => { if (e.key === "Escape") onClose(); trapTab(e); }}>
         <h2 id="send-agent">{t("opencue.title")}</h2>
         <p>{t("opencue.lead")}</p>
         {agents.length === 0 ? <p className="hint">{t("opencue.none")}</p> : (
@@ -754,11 +756,11 @@ function Gutter({ m, live }: { m: M; live: boolean }) {
       {visible.length === 0 && <p className="hint">{live && !on ? t("meeting.assistOffHint") : t("meeting.assistHint")}</p>}
       {visible.map((a) => (
         <div key={a.id} className={`assist ${a.seen ? "" : "new"}`}>
-          <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-            <q style={{ flex: 1 }}>{a.question}</q>
+          <div className="assist-q">
+            <q>{a.question}</q>
             <button className="btn sm ghost icon" aria-label={t("meeting.dismiss")} onClick={() => setHidden([...hidden, a.id])}><X size={14} /></button>
           </div>
-          <Markdown className="ans" text={a.answer} cites />
+          <Markdown className="md ans" text={a.answer} cites />
           {a.sources?.length > 0 && (
             <div className="src">
               {a.sources[0]?.kind === "web" ? t("meeting.assistWeb") : t("meeting.assistSources")}{" "}
@@ -782,7 +784,7 @@ function Strip({ segments, onOpen }: { segments: Segment[]; onOpen: () => void }
   for (const src of ["you", "others", "file"] as const) if (partial[src]) lines.push({ src, text: partial[src]!, partial: true });
   return (
     <div className="strip" role="region" aria-label={t("meeting.transcript")}>
-      <b style={{ fontSize: 13, color: "var(--ink-3)" }}>{t("meeting.transcript")}</b>
+      <b>{t("meeting.transcript")}</b>
       <div className="strip-lines" aria-live="polite">
         {lines.length === 0 && <div className="partial">{t("meeting.transcriptEmpty")}</div>}
         {lines.slice(-3).map((l, i) => (
@@ -818,8 +820,8 @@ function TranscriptDrawer({ segments, onClose }: { segments: Segment[]; onClose:
         <h2>{t("meeting.transcript")}</h2>
         <button className="btn icon ghost" onClick={onClose} aria-label={t("common.close")}><X size={18} /></button>
       </div>
-      <div style={{ padding: "12px 20px 4px" }}>
-        <div className="search-wrap" style={{ maxWidth: "none" }}>
+      <div className="drawer-find">
+        <div className="search-wrap">
           <Search size={16} />
           <input className="input" autoFocus placeholder={t("meeting.findTranscript")} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>

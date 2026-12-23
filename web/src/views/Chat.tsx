@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, BookOpen, Check, Copy, FileAudio, FilePlus2, FileText, Globe, Loader2, Paperclip, Pencil, Plus, RotateCw, Square, StickyNote, Trash2, Undo2, Volume2, X } from "lucide-react";
+import { ArrowUp, BookOpen, Check, Copy, FileAudio, FilePlus2, FileText, Globe, History, Loader2, Paperclip, Pencil, Plus, RotateCw, Square, StickyNote, Trash2, Undo2, Volume2, X } from "lucide-react";
 import { api, fmtBytes, sendChat, type Attachment, type ChatAction, type ChatT, type Message } from "../api";
-import { AppLogo, ConfirmDialog, ContextMenu, Markdown, RenameInput, guessLang, speak, useSetting } from "../components";
+import { AppLogo, ConfirmDialog, ContextMenu, Markdown, RenameInput, RowMenuButton, guessLang, speak, useSetting } from "../components";
 import { useT } from "../i18n";
 import { useStore } from "../store";
 
@@ -81,7 +81,7 @@ function SourceChip({ s, n }: { s: any; n: number }) {
     <button type="button" className="src-chip" onClick={open} disabled={!clickable} title={s.snippet ? `${s.title}\n\n${s.snippet}` : s.title}>
       <span className="cite">{n}</span>
       <Icon size={13} />
-      <span className="src-chip-title">{s.title || s.url || "—"}</span>
+      <span className="src-chip-title">{s.title || s.url || ""}</span>
     </button>
   );
 }
@@ -155,6 +155,7 @@ export default function Chat({ chatId }: { chatId?: string }) {
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [renaming, setRenaming] = useState("");
   const [deleting, setDeleting] = useState<ChatT | null>(null);
+  const [history, setHistory] = useState(false);  // phones: the list of chats opens over the conversation
   const [editing, setEditing] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
   // files attached to this chat; `pending` are the ones added since the last question
@@ -370,20 +371,20 @@ export default function Chat({ chatId }: { chatId?: string }) {
           onRename={() => setRenaming(menu.id)} onDelete={() => setDeleting(chats.find((c) => c.id === menu.id) ?? null)} />
       )}
       {deleting && (
-        <ConfirmDialog title={t("chat.deleteTitle")} body={`“${deleting.title || t("chat.new")}” — ${t("chat.deleteBody")}`}
+        <ConfirmDialog title={t("chat.deleteTitle")} body={`“${deleting.title || t("chat.new")}” ${t("chat.deleteBody")}`}
           confirm={t("common.delete")} cancel={t("common.cancel")} onConfirm={() => remove(deleting.id)} onCancel={() => setDeleting(null)} />
       )}
-      <nav className="chat-list" aria-label={t("chat.history")}>
-        <button className="chat-new" onClick={() => go("/chat")}><Plus size={16} /> {t("chat.new")}</button>
+      <nav className={`chat-list ${history ? "open" : ""}`} id="chat-list" aria-label={t("chat.history")}
+        onKeyDown={(e) => { if (e.key === "Escape") setHistory(false); }}>
+        <button className="btn chat-new" onClick={() => { setHistory(false); go("/chat"); }}><Plus size={16} /> {t("chat.new")}</button>
         {chats.length === 0 && <p className="hint" style={{ padding: "8px 10px" }}>{t("chat.noChats")}</p>}
         {chats.map((c) => (
-          <div key={c.id} className="chat-item" role="button" tabIndex={0} aria-current={c.id === chatId}
-            onClick={() => renaming !== c.id && go(`/chat/${c.id}`)}
-            onKeyDown={(e) => e.key === "Enter" && renaming !== c.id && go(`/chat/${c.id}`)}
+          <div key={c.id} className="chat-item"
             onContextMenu={(e) => { e.preventDefault(); setMenu({ id: c.id, x: e.clientX, y: e.clientY }); }}>
             {renaming === c.id
               ? <RenameInput value={c.title} label={t("common.rename")} onSave={(v) => rename(c.id, v)} onCancel={() => setRenaming("")} />
-              : <span>{c.title || t("chat.new")}</span>}
+              : <><button className="chat-open" aria-current={c.id === chatId ? "page" : undefined}
+                onClick={() => { setHistory(false); go(`/chat/${c.id}`); }}>{c.title || t("chat.new")}</button><RowMenuButton name={c.title || t("chat.new")} onOpen={(at) => setMenu({ id: c.id, ...at })} /></>}
           </div>
         ))}
       </nav>
@@ -392,6 +393,10 @@ export default function Chat({ chatId }: { chatId?: string }) {
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
         onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }}
         onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setOver(false); attach(e.dataTransfer.files); } }}>
+        <div className="chat-bar">
+          <button className="btn sm" aria-expanded={history} aria-controls="chat-list" onClick={() => setHistory(true)}><History size={15} /> {t("chat.history")}</button>
+          <button className="btn sm" onClick={() => go("/chat")}><Plus size={15} /> {t("chat.new")}</button>
+        </div>
         {over && <div className="drop-hint"><Paperclip size={18} /> {t("attach.drop")}</div>}
         {empty ? (
           <div className="convo-hero">
@@ -406,6 +411,7 @@ export default function Chat({ chatId }: { chatId?: string }) {
           </div>
         ) : (
           <>
+            <h1 className="sr">{chats.find((c) => c.id === chatId)?.title || t("nav.chat")}</h1>
             <div className="convo-scroll" ref={scroller}>
               <div className="convo-inner">
                 {messages.map((m, idx) => m.role === "user" ? (

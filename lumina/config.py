@@ -75,7 +75,7 @@ DEFAULTS: dict[str, Any] = {
     "summary_custom": "",  # the custom layout; blank means standard
     "chat_attach_save": False,  # files attached in Ask Lumina are also kept in Sources
     "assist_web": True,  # live assistance searches the web when your sources do not answer
-    "notes_view": "columns",  # columns (Foresight style) | rows (Cornell) | tabs
+    "notes_view": "rows",  # rows (Cornell: each line with its note) | columns (side by side) | tabs
     "update_check": True,  # look for a newer version in the background and offer it in the app
     "memory_saver": True,  # unload models nobody is using, so Lumina stays small
     "notch_live": platform.system() == "Darwin",  # desktop app: the live transcript in the notch while recording

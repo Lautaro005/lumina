@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, Columns2, Download, Info, Loader2, Play, Rows3, RefreshCw, Square, StickyNote, Trash2 } from "lucide-react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { CheckCircle2, Download, Info, Loader2, Play, RefreshCw, Square, Trash2 } from "lucide-react";
 import { api, type AppId, type Integrations, type Job, type Model, type UpdateInfo } from "../api";
 import { AppLogo, ConfirmDialog, CopyButton, ModelRow, PermissionsPanel, Switch, UpdateDialog, useModels, useSetting } from "../components";
 import { langName, useT, type Key } from "../i18n";
+import { modelNote } from "../modelNotes";
+import { RemoteAccess } from "./RemoteAccess";
 import { useStore } from "../store";
 
 const EU25 = ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "ru", "sk", "sl", "es", "sv", "uk"];
@@ -27,7 +29,7 @@ export function LanguageSelect({ id }: { id?: string }) {
   return (
     <select id={id} className="input" value={lang} onChange={(e) => setLang(e.target.value)}>
       {engine !== "canary" && engine !== "embeddinggemma" && <option value="auto">{t("common.auto")}</option>}
-      <optgroup label="—">
+      <optgroup label={t("settings.common")}>
         {common.map((c) => <option key={`c-${c}`} value={c}>{langName(c, t.lang)}</option>)}
       </optgroup>
       <optgroup label={`${sorted.length}`}>
@@ -37,24 +39,24 @@ export function LanguageSelect({ id }: { id?: string }) {
   );
 }
 
-const VIEWS = ["columns", "rows", "tabs"] as const;
+const VIEWS = ["rows", "columns", "tabs"] as const;
 
 /** A small drawing of each layout so the choice is visible at a glance. */
 function ViewThumb({ kind }: { kind: (typeof VIEWS)[number] }) {
-  const ink = "var(--ink-3)", wash = "var(--blue-wash)", rule = "var(--rule)", red = "var(--margin)";
+  const ink = "var(--muted)", wash = "var(--bar)", rule = "var(--ink)", red = "var(--margin)";
   const lines = (x: number, y: number, w: number, n: number, c: string) =>
     Array.from({ length: n }, (_, i) => <rect key={`${x}-${y}-${i}`} x={x} y={y + i * 7} width={i % 3 === 2 ? w * 0.6 : w} height="3" rx="1.5" fill={c} opacity="0.7" />);
   return (
     <svg className="view-thumb" viewBox="0 0 120 80" role="img" aria-hidden="true">
-      <rect x="1" y="1" width="118" height="78" rx="6" fill="var(--paper)" stroke="var(--rule-soft)" />
-      <rect x="1" y="1" width="118" height="12" rx="6" fill={wash} />
+      <rect x="1" y="1" width="118" height="78" rx="3" fill="var(--card)" stroke="var(--field)" />
+      <rect x="1" y="1" width="118" height="12" rx="3" fill={wash} />
       <rect x="8" y="5" width="30" height="3" rx="1.5" fill={rule} />
       {kind === "columns" && (
         <>
-          <line x1="60" y1="13" x2="60" y2="79" stroke="var(--rule-soft)" />
-          {lines(8, 20, 44, 6, ink)}
-          <rect x="68" y="19" width="12" height="3" rx="1.5" fill={rule} />
-          {lines(68, 26, 44, 5, ink)}
+          <line x1="46" y1="13" x2="46" y2="79" stroke={red} strokeWidth="1.5" />
+          {lines(8, 20, 30, 6, ink)}
+          <rect x="54" y="19" width="14" height="3" rx="1.5" fill={rule} />
+          {lines(54, 26, 58, 5, ink)}
         </>
       )}
       {kind === "rows" && (
@@ -64,15 +66,15 @@ function ViewThumb({ kind }: { kind: (typeof VIEWS)[number] }) {
             <g key={i}>
               <rect x="8" y={21 + i * 19} width="26" height="3" rx="1.5" fill={rule} />
               {lines(50, 19 + i * 19, 60, 2, ink)}
-              {i < 2 && <line x1="4" y1={34 + i * 19} x2="116" y2={34 + i * 19} stroke="var(--rule-soft)" />}
+              {i < 2 && <line x1="4" y1={34 + i * 19} x2="116" y2={34 + i * 19} stroke="var(--field)" />}
             </g>
           ))}
         </>
       )}
       {kind === "tabs" && (
         <>
-          <rect x="8" y="18" width="40" height="9" rx="4.5" fill={wash} stroke={rule} />
-          <rect x="52" y="18" width="40" height="9" rx="4.5" fill="none" stroke="var(--rule-soft)" />
+          <rect x="8" y="18" width="40" height="9" rx="2" fill={rule} />
+          <rect x="52" y="18" width="40" height="9" rx="2" fill="none" stroke="var(--field)" />
           {lines(8, 36, 104, 6, ink)}
         </>
       )}
@@ -83,17 +85,15 @@ function ViewThumb({ kind }: { kind: (typeof VIEWS)[number] }) {
 function NotesViewPicker() {
   const t = useT();
   const [view, setView] = useSetting<string>("notes_view");
-  const icons = { columns: Columns2, rows: Rows3, tabs: StickyNote } as const;
   return (
     <div className="field">
       <span className="label" id="nv-label">{t("settings.notesView")}</span>
       <div className="view-picker" role="radiogroup" aria-labelledby="nv-label">
         {VIEWS.map((v) => {
-          const Icon = icons[v];
           return (
             <button key={v} type="button" role="radio" aria-checked={view === v} className="view-card" onClick={() => setView(v)}>
               <ViewThumb kind={v} />
-              <b><Icon size={15} /> {t(`settings.view.${v}`)}</b>
+              <b><span className="radio" aria-hidden="true" /> {t(`settings.view.${v}`)}</b>
               <small>{t(`settings.view.${v}Hint` as "settings.view.columnsHint")}</small>
             </button>
           );
@@ -227,7 +227,7 @@ function DeleteData() {
   };
   return (
     <>
-      <p className="lead" style={{ marginTop: 0 }}>{t("settings.deleteLead")}</p>
+      <p className="lead">{t("settings.deleteLead")}</p>
       <div className="danger-list">
         {DELETES.map((d) => (
           <div key={d} className={`danger-row ${d === "all" ? "all" : ""}`}>
@@ -314,7 +314,7 @@ function ConnectedApps() {
     <div className="app-links">
       <div className="app-link">
         <header>
-          <span className="app-mark logo" aria-hidden="true"><AppLogo id="brain" size={30} /></span>
+          <span className="app-mark" aria-hidden="true"><AppLogo id="brain" size={30} /></span>
           <div><b>brain</b>{apps.brain.version && <small> · {apps.brain.version}</small>}<p>{t("apps.brain")}</p></div>
           <span className="app-act">{state(apps.brain)}{action("brain", apps.brain.installed, "https://lautaro005.github.io/brain/")}</span>
         </header>
@@ -329,7 +329,7 @@ function ConnectedApps() {
       </div>
       <div className="app-link">
         <header>
-          <span className="app-mark logo" aria-hidden="true"><AppLogo id="openblocks" size={30} /></span>
+          <span className="app-mark" aria-hidden="true"><AppLogo id="openblocks" size={30} /></span>
           <div><b>OpenBlocks</b>{apps.openblocks.version && <small> · {apps.openblocks.version}</small>}<p>{t("apps.openblocks")}</p></div>
           <span className="app-act">{state(apps.openblocks)}{action("openblocks", apps.openblocks.installed, "https://lautaro005.github.io/openblocks/")}</span>
         </header>
@@ -350,14 +350,14 @@ function ConnectedApps() {
       </div>
       <div className="app-link">
         <header>
-          <span className="app-mark logo" aria-hidden="true"><AppLogo id="opencue" size={30} /></span>
+          <span className="app-mark" aria-hidden="true"><AppLogo id="opencue" size={30} /></span>
           <div><b>OpenCue</b>{apps.opencue.agents.length > 0 && <small> · {t("apps.agents", { n: apps.opencue.agents.length })}</small>}<p>{t("apps.opencue")}</p></div>
           <span className="app-act">{state(apps.opencue)}{action("opencue", apps.opencue.installed, "https://lautaro005.github.io/opencue/")}</span>
         </header>
       </div>
       <div className="app-link">
         <header>
-          <span className="app-mark logo" aria-hidden="true"><AppLogo id="workstudio" size={30} /></span>
+          <span className="app-mark" aria-hidden="true"><AppLogo id="workstudio" size={30} /></span>
           <div><b>AI WorkStudio</b><p>{t("apps.workstudio")}</p>
             {apps.workstudio.installed && <p className="hint">{apps.workstudio.hub ? t("apps.hubOn") : t("apps.hubOff")}</p>}</div>
           <span className="app-act">{state(apps.workstudio)}{action("workstudio", apps.workstudio.installed, "https://lautaro005.github.io/workstudio/")}</span>
@@ -384,7 +384,7 @@ function SummaryStyles() {
         {STYLES.map((id) => (
           <label key={id} className={`style-card ${current === id ? "on" : ""}`}>
             <input type="radio" name="summary-style" value={id} checked={current === id} onChange={() => setStyle(id)} />
-            <b>{t(`style.${id}` as Key)}</b>
+            <b><span className="radio" aria-hidden="true" /> {t(`style.${id}` as Key)}</b>
             <small>{t(`style.${id}Hint` as Key)}</small>
             {id !== "custom" && (
               <ol className="style-outline">
@@ -407,7 +407,11 @@ function SummaryStyles() {
   );
 }
 
+const Current = createContext("general");
+
+/** One section of Settings. Only the one in the address (#/settings/<id>) is on screen. */
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  if (useContext(Current) !== id) return null;
   return (
     <section className="section" id={id}>
       <h2>{title}</h2>
@@ -416,8 +420,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-export default function Settings() {
+export default function Settings({ section }: { section?: string }) {
   const t = useT();
+  const go = useStore((s) => s.go);
   const status = useStore((s) => s.status)!;
   const models = useModels();
   const byId = (id: string) => models.find((m) => m.id === id);
@@ -488,11 +493,23 @@ export default function Settings() {
     ["apps", t("apps.title")], ["agents", t("settings.agents")], ["delete", t("settings.delete")], ["about", t("settings.about")],
   ];
 
+  const current = nav.some(([id]) => id === section) ? section! : "general";
+
   return (
+    <Current.Provider value={current}>
     <div className="view">
       <div className="view-head"><h1>{t("settings.title")}</h1></div>
       <div className="settings">
-        <nav className="settings-nav">{nav.map(([id, label]) => <a key={id} href={`#/settings`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{label}</a>)}</nav>
+        <nav className="settings-nav" aria-label={t("settings.title")}>
+          {nav.map(([id, label]) => <a key={id} href={`#/settings/${id}`} aria-current={id === current ? "page" : undefined}>{label}</a>)}
+        </nav>
+        {/* narrow windows: the same index as a list to pick from */}
+        <div className="field settings-pick">
+          <label className="sr" htmlFor="settings-pick">{t("settings.title")}</label>
+          <select id="settings-pick" className="input" value={current} onChange={(e) => go(`/settings/${e.target.value}`)}>
+            {nav.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </div>
         <div className="settings-body">
           <Section id="general" title={t("settings.general")}>
             <div className="grid2">
@@ -515,7 +532,7 @@ export default function Settings() {
             </div>
             <NotesViewPicker />
             <Switch checked={!!saver} onChange={setSaver} label={t("settings.memorySaver")} />
-            <p className="hint" style={{ marginLeft: 50 }}>{t("settings.memorySaverHint")}</p>
+            <p className="hint switch-hint">{t("settings.memorySaverHint")}</p>
           </Section>
 
           {isMac && (
@@ -567,18 +584,18 @@ export default function Settings() {
                 </select>
               </div>
             </div>
-            <div style={{ display: "grid", gap: 14 }}>
-              <div><Switch checked={!!sysAudio} onChange={setSysAudio} label={t("settings.systemAudio")} /><p className="hint" style={{ marginLeft: 50 }}>{t("settings.systemAudioHint")}</p></div>
+            <div className="stack">
+              <div><Switch checked={!!sysAudio} onChange={setSysAudio} label={t("settings.systemAudio")} /><p className="hint switch-hint">{t("settings.systemAudioHint")}</p></div>
               <Switch checked={!!partials} onChange={setPartials} label={t("settings.partials")} />
               <Switch checked={!!autoEnh} onChange={setAutoEnh} label={t("settings.autoEnhance")} />
               <Switch checked={!!assist} onChange={setAssist} label={t("settings.assist")} />
               <div>
                 <Switch checked={!!assistWeb} onChange={setAssistWeb} label={t("settings.assistWeb")} />
-                <p className="hint" style={{ marginLeft: 50 }}>{t("settings.assistWebHint")}</p>
+                <p className="hint switch-hint">{t("settings.assistWebHint")}</p>
               </div>
               <div>
                 <Switch checked={!!notch} onChange={setNotch} label={t("settings.notch")} />
-                <p className="hint" style={{ marginLeft: 50 }}>{t("settings.notchHint")}{!status.system.app && <> {t("settings.notchBrowser")}</>}</p>
+                <p className="hint switch-hint">{t("settings.notchHint")}{!status.system.app && <> {t("settings.notchBrowser")}</>}</p>
               </div>
             </div>
           </Section>
@@ -602,7 +619,7 @@ export default function Settings() {
                       return <option key={g} value={g}>{m ? `${m.label} · ${(m.size / 1e9).toFixed(1)} GB${status.models[g] ? " ✓" : ""}` : g}</option>;
                     })}
                   </select>
-                  <p className="hint">{byId(gemma)?.note}</p>
+                  <p className="hint">{modelNote(byId(gemma)?.note || "", t.lang)}</p>
                 </div>
                 <div className="models">{row(byId(gemma))}{row(byId("llama-server"))}</div>
               </>
@@ -620,7 +637,7 @@ export default function Settings() {
                   <div style={{ display: "flex", gap: 8 }}>
                     <select id="model" className="input" value={provider === "ollama" ? ollamaModel : provider === "llamacpp" ? lcModel : lmsModel}
                       onChange={(e) => (provider === "ollama" ? setOllamaModel : provider === "llamacpp" ? setLcModel : setLmsModel)(e.target.value)}>
-                      <option value="">{remote[0] ? `${t("common.auto")} (${remote[0]})` : "—"}</option>
+                      <option value="">{remote[0] ? `${t("common.auto")} (${remote[0]})` : t("common.auto")}</option>
                       {remote.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
                     <button className="btn icon" aria-label={t("settings.refresh")} onClick={loadRemote}>{loadingModels ? <Loader2 size={16} className="spin" /> : <RefreshCw size={16} />}</button>
@@ -652,7 +669,7 @@ export default function Settings() {
               )}
               {test && test !== "busy" && (test.ok
                 ? <span className="chip ok">{t("settings.testOk", { s: test.seconds ?? "" })}</span>
-                : <span className="chip err" style={{ height: "auto", padding: "4px 10px", whiteSpace: "normal" }}>{test.error}</span>)}
+                : <span className="chip err" style={{ whiteSpace: "normal" }}>{test.error}</span>)}
             </div>
           </Section>
 
@@ -709,7 +726,7 @@ export default function Settings() {
 
           <Section id="models" title={t("settings.models")}>
             <RunningModels />
-            <p className="lead" style={{ marginTop: 0 }}>{t("settings.modelsLead")}</p>
+            <p className="lead">{t("settings.modelsLead")}</p>
             <ModelGroups models={models} jobs={jobs} />
           </Section>
 
@@ -719,7 +736,8 @@ export default function Settings() {
           </Section>
 
           <Section id="agents" title={t("settings.agents")}>
-            <p className="lead" style={{ marginTop: 0 }}>{t("settings.agentsLead")}</p>
+            <p className="lead">{t("settings.agentsLead")}</p>
+            <h3>{t("settings.agentsHere")}</h3>
             {agents && (
               <>
                 <div className="field">
@@ -734,6 +752,7 @@ export default function Settings() {
               </>
             )}
             <p className="hint">{t("settings.tools")}</p>
+            <RemoteAccess />
           </Section>
 
           <Section id="delete" title={t("settings.delete")}>
@@ -751,5 +770,6 @@ export default function Settings() {
         </div>
       </div>
     </div>
+    </Current.Provider>
   );
 }

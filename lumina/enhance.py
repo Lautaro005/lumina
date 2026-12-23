@@ -136,6 +136,8 @@ def enhance(cues: str, transcript: str, title: str = "", cancel: threading.Event
         "start with or use phrases like 'they talked about', 'it was mentioned that', 'the speaker says', "
         "'se habló de', 'se mencionó que', 'se dijo que', 'es…'. "
         "Plain sentences only: 1 to 3 sentences, no bullets, no list markers, no headings, no preamble. "
+        "In each note put **double asterisks** around the one short phrase that matters most (a date, a number, a "
+        "decision, a person in charge), at most 8 words, and leave everything else plain. "
         "Each note is about its own line only: never move facts between lines, never merge lines. "
         "When a line has a current note, keep everything it says and add what is new; if nothing new was said, "
         "return the current note exactly as it is. If the transcript has nothing about a line yet, return its "

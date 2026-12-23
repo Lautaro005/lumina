@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Lumina: your short notes on the left of a red margin line, the enhanced notes on the right" width="100%">
+  <img src="assets/banner.png" alt="Lumina: your short notes on the left of a red margin line, the enhanced notes on the right" width="100%">
 </p>
 
 <p align="center">
@@ -13,10 +13,10 @@
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="SECURITY.md">Security</a>
   <br><br>
-  <img alt="Version 0.2.4" src="https://img.shields.io/badge/version-0.2.4-20242c">
-  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-3a6fd8">
-  <img alt="Runs on CPU" src="https://img.shields.io/badge/runs%20on-any%20CPU-23885b">
-  <img alt="License: Apache-2.0 with Commons Clause" src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Commons%20Clause-d9453b">
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-111111">
+  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-111111">
+  <img alt="Runs on CPU" src="https://img.shields.io/badge/runs%20on-any%20CPU-111111">
+  <img alt="License: Apache-2.0 with Commons Clause" src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Commons%20Clause-111111">
 </p>
 
 ---
@@ -58,17 +58,18 @@ plus the notes model). After that it works offline.
 | 🤖 **Works with your agents** | Claude, Cursor, Codex or any MCP client can search your meetings and files through Lumina's MCP server. |
 | 🔊 **Reads aloud** | Notes and answers can be read with a natural voice (Kokoro) or your system voice. |
 
-**Meeting notes views** (Settings → General): **Side by side** (default) puts your shorthand on the left and the live
-enhanced notes on the right; **Cornell rows** follows the Cornell note-taking method, your words in the left column and
-Lumina's beside each one, with the red margin line coming alive while Lumina listens; **One at a time** gives you a wide
+**Meeting notes views** (Settings → General): **Cornell rows** (default) follows the Cornell note-taking method, your words to the
+left of the red margin and Lumina's beside each one, with the key phrase highlighted; **Side by side** puts your shorthand
+on the left and the live enhanced notes on the right; **One at a time** gives you a wide
 page with a switch. The summary always sits at the foot.
 
 ## Private by design
 
 - Audio, transcripts, notes, embeddings and answers never leave your computer.
-- The server listens only on `127.0.0.1` and refuses requests from websites and other machines.
+- The server listens only on `127.0.0.1` and refuses requests from websites and other machines. Access by URL for AIs in
+  the cloud is off until you turn it on.
 - No telemetry, no account, no sign-in.
-- Only a few things ever touch the internet: downloading models, web search (if you turn it on), a model server you
+- Only a few things ever touch the internet: downloading models, web search and access by URL (if you turn them on), a model server you
   point Lumina at yourself, and a version check against this repository (switch it off in Settings → About).
 - Hardened like a service even though it is not one: constant-time MCP token check, cross-site and DNS-rebinding
   protection, a strict Content Security Policy, web sources limited to public pages, upload limits and a local
@@ -130,6 +131,12 @@ claude mcp add lumina -- lumina mcp
 
 Clients that connect to a URL can use `http://127.0.0.1:47770/mcp` with the token from Settings → Agents, where you can
 also copy these snippets with the full path filled in.
+
+**AIs in the cloud** (Claude.ai, ChatGPT, Manus...): Settings → Agents → **By URL** gives you an address to paste as a custom
+connector. It is off by default, read-only unless you say otherwise, and carries a secret you can renew. Choose how it is
+published: Tailscale Funnel (recommended: free, and the URL never changes), ngrok, or Cloudflare with or without an account.
+Tailscale gives one URL per computer, so brain, OpenBlocks, Spaces, AI WorkStudio and Lumina take turns: when one takes it,
+the one that had it turns its own off. If you use AI WorkStudio, connect through its URL, which already includes Lumina.
 
 ## Commands
 

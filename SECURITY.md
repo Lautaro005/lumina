@@ -8,7 +8,7 @@ handled privately.
 
 | Version | Supported |
 |---|---|
-| `0.2.x` (latest: `0.2.4`) | ✅ |
+| `0.3.x` (latest: `0.3.0`) | ✅ |
 | Older | ❌ — please update with `lumina update` |
 
 ## Reporting a vulnerability
@@ -50,12 +50,21 @@ being exploited).
   permissions, compared in constant time (`hmac.compare_digest`, since 0.2.4) and can never be set through the API. A
   `?token=` query parameter is still accepted for clients that cannot send headers; prefer the header, since a URL can
   end up in a client's logs.
+- **MCP by URL (0.3.0).** Off by default. When you turn it on in Settings → Agents, a second server on `127.0.0.1:47790`
+  answers MCP requests and nothing else (no API, no interface), and a tunnel you choose (Tailscale Funnel, ngrok or
+  Cloudflare) publishes that port while Lumina is open. The address carries a secret of 24 random bytes, different from the
+  local token and compared in constant time; without it every request gets a 404, and making a new one cuts the old
+  address at once. It is read-only unless you change it: tools that write are not listed and cannot be called. The settings
+  are in `remote.json` (`0600`), tunnel tokens reach the tunnel through its environment and never through the command line
+  or the API, and the secret is removed from the tunnel log. `cloudflared` is downloaded only when you press the button
+  and is installed only if it matches the SHA256 Cloudflare publishes. **Anyone with the address can read your meetings
+  and files**, and what an AI reads goes to its provider: treat the address like a password.
 - **Data.** Everything lives in the data folder (`~/.lumina/data` by default): `lumina.db` (SQLite), `chroma/` (vector
   index), `models/`, `uploads/`, `logs/` and `settings.json`. Nothing is sent anywhere by default. No telemetry
   (ChromaDB's telemetry is turned off).
 - **What leaves the computer:** a version check (`raw.githubusercontent.com`, one small file, when Lumina starts and every
   6 hours; Settings → About turns it off), and, only when you ask, model downloads from Hugging Face and GitHub, web search queries
-  when the chat's Web search toggle is on (DuckDuckGo or your SearXNG), and prompts sent to an Ollama, LM Studio, llama.cpp or
+  when the chat's Web search toggle is on (DuckDuckGo or your SearXNG), what an AI reads through the access by URL if you turn it on, and prompts sent to an Ollama, LM Studio, llama.cpp or
   OpenAI-compatible server you configure (which may be remote if you point it at one).
 - **Untrusted text.** Transcripts, files, web results and MCP inputs are data. The chat and assistance prompts tell the
   model so, and Lumina's models cannot run commands or tools: the worst a prompt injection can do is change what an answer
@@ -183,7 +192,7 @@ only an audit firm issues a SOC 2 report and only an accredited body certifies I
 | Area | What Lumina does | SOC 2 | ISO 27001 |
 |---|---|---|---|
 | Network exposure | Binds to `127.0.0.1` only; Host allowlist (DNS rebinding); Origin allowlist; cross-site check | CC6.1, CC6.6 | A.8.20, A.8.22 |
-| Agent access | Random MCP token, `0600`, constant-time check, never settable through the API | CC6.1 | A.5.17, A.8.5 |
+| Agent access | Random MCP tokens, `0600`, constant-time check, never settable through the API; access by URL off and read-only by default | CC6.1 | A.5.17, A.8.5 |
 | Input validation | Typed settings, Pydantic models, upload limits, path checks for the UI, sources and exports | CC6.1, CC7.1 | A.8.26, A.8.28 |
 | SSRF | Public pages only, per-hop redirect checks, size and time limits | CC6.6 | A.8.23, A.8.28 |
 | Browser hardening | CSP, `nosniff`, `no-referrer`, `Permissions-Policy`, CORP, `no-store` on data | CC6.6, CC6.7 | A.8.20, A.8.26 |

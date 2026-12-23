@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { api, fmtBytes } from "../api";
 import { Logo, ModelRow, PermissionsPanel, useModels, useSetting } from "../components";
 import { useT } from "../i18n";
+import { modelNote } from "../modelNotes";
 import { useStore } from "../store";
 import { LanguageSelect, sttFor } from "./Settings";
 
@@ -10,17 +11,16 @@ function DemoSheet() {
   const t = useT();
   const es = t.lang === "es";
   const rows = es
-    ? [["presupuesto Q3, ¿recorte?", "Julián propone recortar un 10 % de marketing para sumar dos personas a soporte. Marta pide ver el impacto en leads antes del viernes."],
-       ["fecha página de precios", "Sale el 5 de noviembre. Responsable: Marta Gómez."]]
-    : [["Q3 budget, cut?", "Julián proposes a 10% cut to marketing to fund two support hires. Marta wants to see the impact on leads before Friday."],
-       ["pricing page date", "Goes live November 5th. Owner: Marta Gómez."]];
+    ? [["presupuesto Q3, ¿recorte?", "Julián propone ", "recortar un 10 % de marketing", " para sumar dos personas a soporte. Marta pide ver el impacto en leads antes del viernes."],
+       ["fecha página de precios", "Sale el ", "5 de noviembre", ". Responsable: Marta Gómez."]]
+    : [["Q3 budget, cut?", "Julián proposes a ", "10% cut to marketing", " to fund two support hires. Marta wants to see the impact on leads before Friday."],
+       ["pricing page date", "Goes live ", "November 5th", ". Owner: Marta Gómez."]];
   return (
-    <div className="panel" style={{ boxShadow: "none", border: "1px solid var(--rule-soft)", overflow: "hidden" }} aria-hidden="true">
-      <div style={{ padding: "10px 16px", borderBottom: "2px solid var(--rule)", font: "600 15px var(--serif)" }}>{es ? "Revisión semanal" : "Weekly review"}</div>
-      {rows.map(([cue, body]) => (
-        <div className="demo-cornell" key={cue}>
-          <div style={{ padding: "10px 14px", fontWeight: 600, fontSize: 14 }}>{cue}</div>
-          <div style={{ padding: "10px 16px", font: "15px/1.5 var(--serif)" }}>{body}</div>
+    <div className="cornell demo-cornell" aria-hidden="true">
+      {rows.map(([cue, before, key, after]) => (
+        <div className="row" key={cue}>
+          <div className="cue">{cue}</div>
+          <div className="body">{before}<strong>{key}</strong>{after}</div>
         </div>
       ))}
     </div>
@@ -85,14 +85,14 @@ export default function Onboarding() {
     <div className="setup">
       <div className="setup-sheet">
         <aside className="setup-cues">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Logo onCover={false} />
-            <span style={{ font: "600 22px var(--serif)" }}>lumina</span>
+          <div className="brand">
+            <Logo />
+            <span className="brand-word">Lumina</span>
           </div>
           <div className="setup-steps">
             {steps.map((s, i) => (
               <div key={s} aria-current={step === i + 1 ? "step" : undefined} className={step > i + 1 ? "done" : ""}>
-                <i>{i + 1}</i>{s}
+                <i aria-hidden="true" /><span>{s}</span>
               </div>
             ))}
           </div>
@@ -101,7 +101,7 @@ export default function Onboarding() {
 
         <div className="setup-body">
           {step === 0 && (
-            <div style={{ display: "grid", gap: 20, alignContent: "start" }}>
+            <div className="setup-step">
               <h1>{t("setup.welcome")}</h1>
               <p className="lead">{t("setup.welcomeLead")}</p>
               <DemoSheet />
@@ -116,18 +116,18 @@ export default function Onboarding() {
             </div>
           )}
           {step === 1 && (
-            <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
+            <div className="setup-step">
               <h2>{t("setup.languageQ")}</h2>
               <p className="lead">{t("setup.languageLead")}</p>
               <div className="field" style={{ maxWidth: 360 }}>
                 <label htmlFor="stt">{t("settings.sttLanguage")}</label>
                 <LanguageSelect id="stt" />
               </div>
-              <p className="hint">{t("settings.willUse")} <b>{models.find((m) => m.id === stt)?.label}</b>. {models.find((m) => m.id === stt)?.note}</p>
+              <p className="hint">{t("settings.willUse")} <b>{models.find((m) => m.id === stt)?.label}</b>. {modelNote(models.find((m) => m.id === stt)?.note || "", t.lang)}</p>
             </div>
           )}
           {step === 2 && (
-            <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
+            <div className="setup-step">
               <h2>{t("setup.generatorQ")}</h2>
               <p className="lead">{t("setup.generatorLead")}</p>
               <div className="choices" role="radiogroup">
@@ -136,7 +136,7 @@ export default function Onboarding() {
                     onChange={(e) => setGemma(e.target.value)} aria-label={t("settings.gemmaSize")}>
                     {["gemma-4-e2b", "gemma-4-e4b", "gemma-4-12b"].map((g) => {
                       const m = models.find((x) => x.id === g);
-                      return <option key={g} value={g}>{m ? `${m.label} · ${fmtBytes(m.size)} · ${m.note}` : g}</option>;
+                      return <option key={g} value={g}>{m ? `${m.label} · ${fmtBytes(m.size)} · ${modelNote(m.note, t.lang)}` : g}</option>;
                     })}
                   </select>)}
                 {choice("ollama", "Ollama", "ollama.com · 127.0.0.1:11434")}
@@ -146,7 +146,7 @@ export default function Onboarding() {
             </div>
           )}
           {step === 3 && (
-            <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
+            <div className="setup-step">
               <h2>{t("setup.downloadsQ")}</h2>
               <p className="lead">{t("setup.downloadsLead")}</p>
               <div className="models">{list.map((m) => <ModelRow key={m.id} model={m} job={status.downloads[m.id]} compact />)}</div>
@@ -160,7 +160,7 @@ export default function Onboarding() {
           )}
 
           {step === 4 && (
-            <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
+            <div className="setup-step">
               <h2>{t("perm.title")}</h2>
               <p className="lead">{t("perm.lead")}</p>
               <PermissionsPanel />

@@ -98,6 +98,7 @@ def serve(port: int, open_browser: bool) -> None:
 
     from .server import create_app
 
+    os.environ["LUMINA_PORT"] = str(port)  # the MCP tools that need the app call it on this port
     app = create_app(port)
     if open_browser:
         def opener() -> None:
