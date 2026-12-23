@@ -129,7 +129,7 @@ main > section { padding: 76px 0 0; }
 .page-head { padding: 30px 44px 22px; border-bottom: 1px solid var(--rule-soft); display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .page-head h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; max-width: 22ch; }
 .page-head p { color: var(--ink-2); max-width: 52ch; font-size: 16.5px; }
-.list .crow .c small { display: block; font-weight: 600; color: var(--ink-3); font-size: 13.5px; margin-top: 2px; }
+.crow .c small { display: block; font-weight: 600; color: var(--ink-3); font-size: 13.5px; margin-top: 2px; }
 .list .crow .b p + p { margin-top: 8px; }
 
 .hl { background: linear-gradient(transparent 55%, var(--hi) 55%, var(--hi) 92%, transparent 92%); padding: 0 2px; }

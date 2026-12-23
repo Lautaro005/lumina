@@ -113,6 +113,9 @@
     for (var i = 1; i <= words.length; i++) { line.textContent = words.slice(0, i).join(" "); await sleep(140); }
   }
   async function loop() {
+    // the visitor meets the finished page first; an empty sheet says nothing
+    finalState();
+    await sleep(5200);
     for (;;) {
       rows.forEach(function (_, i) { cues[i].textContent = ""; bodies[i].innerHTML = "&nbsp;"; bodies[i].classList.add("muted"); bodies[i].classList.remove("fresh"); });
       for (var i = 0; i < rows.length; i++) {

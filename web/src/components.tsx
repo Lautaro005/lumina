@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, Download, ExternalLink, Info, LayoutGrid, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Info, LayoutGrid, Loader2, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
 import { api, fmtBytes, type AppId, type Integrations, type Job, type Model, type Permissions, type PermState } from "./api";
 import { useT } from "./i18n";
 import { useStore } from "./store";
@@ -190,6 +190,18 @@ export function fmtEta(seconds: number): string {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 
+/** Keeps Tab inside an open dialog, so the page behind it is never reached by accident. */
+export function trapTab(e: React.KeyboardEvent<HTMLElement>) {
+  if (e.key !== "Tab") return;
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')];
+  if (!all.length) return;
+  const edge = e.shiftKey ? all[0] : all[all.length - 1];
+  if (document.activeElement === edge || !e.currentTarget.contains(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+  }
+}
+
 /** A small confirmation window. Escape or a click outside cancels. */
 export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, onCancel, tone = "danger", children }: {
   title: string; body: string; confirm: string; cancel: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
@@ -209,7 +221,7 @@ export function ConfirmDialog({ title, body, confirm, cancel, busy, onConfirm, o
   }, [busy, onCancel]);
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && !busy && onCancel()}>
-      <div className={`dialog${children ? " wide" : ""}`} role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+      <div className={`dialog${children ? " wide" : ""}`} role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body" onKeyDown={trapTab}>
         <h2 id="dlg-title">{title}</h2>
         <p id="dlg-body">{body}</p>
         {children}
@@ -306,7 +318,24 @@ export function Popover({ open, onClose, children, align = "right" }: {
   );
 }
 
-/** The right-click menu of a row: floats where the pointer is and closes on outside click, Escape or scroll. */
+/** The "…" button of a row: opens the right-click menu for people on touch or keyboard. */
+export function RowMenuButton({ name, onOpen }: { name: string; onOpen: (at: { x: number; y: number }) => void }) {
+  const t = useT();
+  const label = t("common.moreFor", { name });
+  return (
+    <button type="button" className="btn sm ghost icon more" aria-haspopup="menu" aria-label={label} title={label}
+      onKeyDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        onOpen({ x: r.right - 190, y: r.bottom + 4 });
+      }}>
+      <MoreHorizontal size={16} />
+    </button>
+  );
+}
+
+/** The menu of a row: floats where the pointer is and closes on outside click, Escape or scroll. */
 export function ContextMenu({ at, onRename, onDelete, onClose }: {
   at: { x: number; y: number }; onRename: () => void; onDelete: () => void; onClose: () => void;
 }) {
@@ -317,6 +346,19 @@ export function ContextMenu({ at, onRename, onDelete, onClose }: {
     const r = ref.current?.getBoundingClientRect();
     if (r) setPos({ x: Math.max(8, Math.min(at.x, innerWidth - r.width - 8)), y: Math.max(8, Math.min(at.y, innerHeight - r.height - 8)) });
   }, [at]);
+  // the keyboard goes into the menu, and back to where it was when the menu closes
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    return () => { if (!document.activeElement || document.activeElement === document.body) prev?.focus?.({ preventScroll: true }); };
+  }, []);
+  const arrows = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>("button")];
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+  };
   useEffect(() => {
     const down = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) onClose(); };
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -332,7 +374,7 @@ export function ContextMenu({ at, onRename, onDelete, onClose }: {
     };
   }, [onClose]);
   return (
-    <div ref={ref} className="menu ctx-menu" role="menu" style={{ left: pos.x, top: pos.y }} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className="menu ctx-menu" role="menu" style={{ left: pos.x, top: pos.y }} onKeyDown={arrows} onContextMenu={(e) => e.preventDefault()}>
       <button role="menuitem" onClick={() => { onClose(); onRename(); }}><Pencil size={16} /> {t("common.rename")}</button>
       <button role="menuitem" style={{ color: "var(--margin-ink)" }} onClick={() => { onClose(); onDelete(); }}><Trash2 size={16} /> {t("common.delete")}</button>
     </div>

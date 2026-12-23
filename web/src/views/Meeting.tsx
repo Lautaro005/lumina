@@ -4,7 +4,7 @@ import {
   RotateCw, ScrollText, Search, Send, Sparkles, Square, Trash2, Volume2, Wand2, X,
 } from "lucide-react";
 import { api, fmtClock, type Block, type Integrations, type Meeting as M, type Segment, type SummaryPreset } from "../api";
-import { AppLogo, CopyButton, Markdown, Meter, Popover, guessLang, speak, stopSpeaking, useSetting } from "../components";
+import { AppLogo, CopyButton, Markdown, Meter, Popover, guessLang, speak, stopSpeaking, trapTab, useSetting } from "../components";
 import { langName, useT } from "../i18n";
 import { useStore } from "../store";
 
@@ -298,7 +298,7 @@ export default function MeetingView({ id }: { id: string }) {
                   </Popover>
                 </div>
                 <div style={{ position: "relative" }}>
-                  <button className="btn icon" aria-label="More" aria-haspopup="menu" onClick={() => setMenu(menu === "more" ? "" : "more")}>
+                  <button className="btn icon" aria-label={t("common.moreFor", { name: m.title || t("common.untitled") })} aria-haspopup="menu" onClick={() => setMenu(menu === "more" ? "" : "more")}>
                     <MoreHorizontal size={18} />
                   </button>
                   <Popover open={menu === "more"} onClose={() => { setMenu(""); setConfirmDel(false); }}>
@@ -657,7 +657,7 @@ function SendToAgent({ meetingId, agents, onClose }: { meetingId: string; agents
   };
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="send-agent">
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="send-agent" onKeyDown={(e) => { if (e.key === "Escape") onClose(); trapTab(e); }}>
         <h2 id="send-agent">{t("opencue.title")}</h2>
         <p>{t("opencue.lead")}</p>
         {agents.length === 0 ? <p className="hint">{t("opencue.none")}</p> : (

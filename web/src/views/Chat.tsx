@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, BookOpen, Check, Copy, FileAudio, FilePlus2, FileText, Globe, Loader2, Paperclip, Pencil, Plus, RotateCw, Square, StickyNote, Trash2, Undo2, Volume2, X } from "lucide-react";
 import { api, fmtBytes, sendChat, type Attachment, type ChatAction, type ChatT, type Message } from "../api";
-import { AppLogo, ConfirmDialog, ContextMenu, Markdown, RenameInput, guessLang, speak, useSetting } from "../components";
+import { AppLogo, ConfirmDialog, ContextMenu, Markdown, RenameInput, RowMenuButton, guessLang, speak, useSetting } from "../components";
 import { useT } from "../i18n";
 import { useStore } from "../store";
 
@@ -383,7 +383,7 @@ export default function Chat({ chatId }: { chatId?: string }) {
             onContextMenu={(e) => { e.preventDefault(); setMenu({ id: c.id, x: e.clientX, y: e.clientY }); }}>
             {renaming === c.id
               ? <RenameInput value={c.title} label={t("common.rename")} onSave={(v) => rename(c.id, v)} onCancel={() => setRenaming("")} />
-              : <span>{c.title || t("chat.new")}</span>}
+              : <><span>{c.title || t("chat.new")}</span><RowMenuButton name={c.title || t("chat.new")} onOpen={(at) => setMenu({ id: c.id, ...at })} /></>}
           </div>
         ))}
       </nav>

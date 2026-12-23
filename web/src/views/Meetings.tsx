@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FileAudio, Loader2, Plus, Search } from "lucide-react";
 import { api, fmtClock, type Meeting } from "../api";
-import { ConfirmDialog, ContextMenu, RenameInput } from "../components";
+import { ConfirmDialog, ContextMenu, RenameInput, RowMenuButton } from "../components";
 import { useT } from "../i18n";
 import { useStore } from "../store";
 
@@ -109,6 +109,7 @@ export default function Meetings() {
               <th>{t("list.date")}</th>
               <th>{t("list.meeting")}</th>
               <th className="num">{t("list.length")}</th>
+              <th />
             </tr>
           </thead>
           <tbody>
@@ -135,6 +136,7 @@ export default function Meetings() {
                     {m.tags.length > 0 && <div className="t-tags">{m.tags.map((x) => <span key={x} className="tag">{x}</span>)}</div>}
                   </td>
                   <td className="num">{m.duration ? fmtClock(m.duration) : "—"}</td>
+                  <td className="more"><RowMenuButton name={m.title || t("common.untitled")} onOpen={(at) => setMenu({ id: m.id, ...at })} /></td>
                 </tr>
               );
             })}
